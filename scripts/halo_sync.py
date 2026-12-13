@@ -110,6 +110,10 @@ def main() -> None:
         dest.write_bytes(git(tc, "cat-file", "blob", blob, binary=True))
         dest.chmod(0o755 if mode == "100755" else 0o644)
     git(halo, "add", "-A", FOLDER)
+    # a file textcraft tracks despite its .gitignore (one added with git add -f) is ignored here too: add it anyway
+    written = [f"{FOLDER}/{p}" for p, mb in want.items() if have.get(p) != mb]
+    for i in range(0, len(written), 200):
+        git(halo, "add", "-f", "--", *written[i:i + 200])
 
     subjects = git(tc, "log", "--first-parent", "--format=- %s", f"{base}..{src}").strip() if base else ""
     message = (f"textcraft: sync to tnguyen2002/textcraft@{src[:7]}\n\n"
