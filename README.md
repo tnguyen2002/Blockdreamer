@@ -71,3 +71,13 @@ uv run python -m dsl.run prog.py --out-dir builds/ --render render/out/dsl   # e
 uv run pytest                                               # tests
 cd render/viewer && $TEXTCRAFT_NODE render.js --out ../out --pair ../examples/cottage.json ../examples/cottage_damaged.json
 ```
+
+## Halo Competition copy
+
+The competition entry (`YashSax/halo-private`, branch `work`) holds a copy of this repo in its `textcraft/` folder. After pushing main, bring the copy in step:
+
+```bash
+python3 scripts/halo_sync.py --push    # needs a clone of halo-private next to this repo (../halo-private)
+```
+
+It copies every file except `*.log` files and files over 10 MB, the competition's limit. It stops instead of overwriting when someone edited `textcraft/` in halo-private since the last sync.
