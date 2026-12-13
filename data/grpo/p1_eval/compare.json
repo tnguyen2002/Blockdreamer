@@ -1,0 +1,21 @@
+{
+ "prompts": 60,
+ "a": {
+  "model": "checkpoints/sft_v3_ministral8b",
+  "mean_reward": 61.83,
+  "run_rate": 0.9,
+  "mean_reward_of_builds": 68.7
+ },
+ "b": {
+  "model": "checkpoints/grpo_p1_r1",
+  "mean_reward": 14.12,
+  "run_rate": 0.433,
+  "mean_reward_of_builds": 32.58
+ },
+ "b_minus_a": {
+  "mean": -47.71,
+  "se": 2.38,
+  "prompts_b_better": 0,
+  "prompts_a_better": 59
+ }
+}

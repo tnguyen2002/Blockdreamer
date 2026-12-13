@@ -37,48 +37,76 @@ from pathlib import Path
 
 from render.scene import CUTS, SIDES, LookError, Scene
 
-VERSION = 2  # of the rubric below; kept in every trace. 2: stricter, after the first human labels (2026-12-06)
+VERSION = 4  # of the rubric below; kept in every trace. 2: stricter, after the first human labels (2026-12-06).
+# 3: after in-game review of six sample groups (2026-12-07): what is asked must be there and finished, form over
+# size and tidiness, a build must work as a place, and the top of the scale is used.
+# 4: level raised to the reviewer's (a good build is 75-90, with described reference builds); open sides, bare
+# rooms and a size limit missed by a few blocks are small faults; interior counts half.
 
 # key, title, weight, what it covers. "interior" may be scored null (does not apply) and is then left out.
 AXES = [
     ("request", "Matches the request", 1.0,
-     "Is this what was asked for? First the subject: if it reads as a different kind of thing (a temple where a "
-     "cathedral was asked), score 3 or lower however well it is made. Then every element, material, colour, count "
-     "and adjective the request names (\"curved\" roofs must curve). A named element counts only if a viewer "
-     "would notice it without being told: one that is there but tiny or lost (eyes of two blocks on a large "
-     "statue) is half missing. A build that plainly shows everything asked scores 9 even when it is plain; "
-     "plainness belongs to the other axes."),
+     "Is the thing that was asked for here? Start with the main subject and the parts that define it (an "
+     "octopus's arms and eyes, the balloons of a balloon festival, a house's roof). If the subject or its defining "
+     "parts are missing, buried, or cannot be made out, score 0-2: nothing else about the build makes up for it. "
+     "If the subject is plainly there, start from 8 and move with the rest: every named element, material and "
+     "colour clearly present is 9; each named element that is missing or too small to notice takes a point off. "
+     "Be generous about how an element is done: a hut whose walls are posts, panes and railings is still a hut, "
+     "a roof stepped rather than smoothly curved is still a curved roof. A width, height or count limit missed "
+     "by a few blocks takes at most 1 point. A subject of a different kind (a temple where a cathedral was asked) "
+     "is at most 3. Faults of craft belong to the other axes."),
     ("structure", "Structure and form", 1.0,
-     "Does it read as an intact, well-proportioned and well-developed version of the thing? Penalise holes, missing "
-     "or floating parts, stray blocks, parts that do not join, and distorted proportions. Penalise simple massing "
-     "too: a plain box with a roof is a 2-4 here even when nothing is broken. And penalise a subject that is small "
-     "for the grid it was given, when a larger one would have had room for the shape and detail it lacks."),
+     "Is it a finished, well-formed version of the thing? In this order: (1) Finished: a build that looks "
+     "abandoned part-way (a roof cut off before its ridge, a body without its limbs, a storey left as a stub) is "
+     "0-3. Open sides are not unfinished: a pavilion-like hut or a tower of posts and glass is a style. (2) Form: "
+     "it should have real three-dimensional shape and the proportions of the thing. Living things and natural "
+     "forms should curve, taper and bend; arms that sweep and coil look alive, arms that are straight columns "
+     "look like a toy. Flat (a scene that barely leaves the ground), squashed, too short, stiff or cylindrical "
+     "form is 3-5, however large and tidy it is. An ambitious shape with flaws beats a safe flat one: stray or "
+     "floating pieces cost a point, not the axis. (3) It works as a place: doors open onto free space and a way "
+     "on (the facts list every door), rooms have a floor, and parts the request joins (a dock out from a porch) "
+     "really meet. A blocked door, a room with no floor or a broken connection each take 2 points off. A whole, "
+     "well-proportioned build with none of these faults is 8; one local flaw on a convincing form (a flat top on "
+     "a good creature) still leaves it at 8-9. Size and block count earn nothing by themselves."),
     ("detail", "Detail and craft", 1.0,
-     "How much is going on across the whole build, not only on its centrepiece: the base, the ground, the secondary "
-     "parts and the surroundings count as much. Reward mixed, textured surfaces (several related blocks varied "
-     "across a wall or a rock face), depth and trim, and parts that are blended into what they sit on. Penalise "
-     "large surfaces of one block, secondary parts left plain, and things set down next to each other without "
-     "transition (a ring of coral blocks dropped at the foot of a plinth). Naming a few stairs, panes and lanterns "
-     "is not enough for a high score: ask how much of the build they cover."),
-    ("interior", "Inside and hidden parts", 1.0,
+     "How much is going on across the whole build: mixed, textured surfaces (several related blocks varied across "
+     "a wall, a deck or a rock face), depth and trim, functional details that fit the subject (rods and pistons on "
+     "an engine, railings and lanterns on a dock), shaped terrain. A build with a considered palette and a handful "
+     "of fitting details (lanterns, railings, trim, a textured deck) is 7-8; rich detail over the whole build is "
+     "9. Plain secondary parts or bare ground around it take 1 point, not more. Large surfaces of a single block "
+     "over most of the build, with no trim, is 3-5."),
+    ("interior", "Inside and hidden parts", 0.5,
      "The spaces you cannot see from outside, and the enclosed or hollow spaces the request asks for (rooms, but "
      "also a cave, a tunnel, a cellar). If the request asks for such a space and it is not there, score 3 or lower. "
-     "For buildings: is the inside furnished and used like the place it is? A room with a floor, a few benches and "
-     "one feature is nearly empty: 2-3. Look before scoring this. Give null only when the build has no enclosed "
-     "space and the request does not call for one (a statue, a tree, open terrain)."),
+     "For buildings: a space a player can walk into, with floors on every storey, is 6 even when it is bare; some "
+     "furniture or fittings is 7-8; furnished like the place it is, 9. A room with no floor (you look down onto "
+     "the ground or the water) is 0-2. Open sides do not lower this. Look before scoring this. Give null when the "
+     "build has no space a player could stand in and the request does not call for one: statues, creatures, "
+     "vehicles and rockets too small to enter, trees, terrain."),
     ("look", "Overall look", 1.0,
-     "Would a player stop to look at it? Composition, palette and character as a whole. A tidy but ordinary build "
-     "with nothing memorable is a 3-5; plain but pleasant is at most 6. Elements that confuse the eye (unexplained "
-     "floating blocks, a square platform under a round crater) cost points."),
+     "Standing in front of it in the game, does it convince and would a player stop to look? Life and character "
+     "count most: a creature that seems to move, a scene with depth, a building with presence. Complete and like "
+     "the request but nothing special is a 7; attractive with character is 8; alive and striking is 9. Stiff or "
+     "cartoonish is 5; flat, or looking unfinished, is 2-4."),
 ]
-BANDS = """0-1  absent or broken
-2-3  poor: crude, bare, or boring; the minimum that could be called an attempt
-4-5  passable: the basics are there, but plain, or with clear flaws
-6-7  good: developed and interesting, with flaws a player would notice
-8-9  very good: rich and convincing, little to fault
+BANDS = """0-2  absent, broken, or missing its point
+3-4  poor: unfinished, flat or crude
+5-6  passable: recognisable and whole, but stiff, squashed, plain, or with a serious fault
+7    good: complete and like the request, nothing special
+8    very good: convincing and well made; small faults are fine here
+9    excellent: alive, rich, would make a player stop; one visible flaw is still a 9
 10   flawless; rare
 
-Be strict. These builds come from a strong model, so almost all of them are intact and on topic; that alone is worth 4-5, not 7. Before giving 7 or more on an axis, name what is impressive about it; if you can only say that things are present and nothing is wrong, the score is 5 or lower. Use the whole range: across many builds your scores on an axis should spread from 2 to 9."""
+These builds come from a small model, and the scale is set for them: a build that does the main things right belongs at 8, not at 5 or 6. Reference builds, with the score an experienced player gave each after walking around it in the game:
+- 90: a giant octopus with eyes, eight arms that curve and coil, suckers and a splash ring; it looks alive. Its one fault: the head is flat on top where it should be round.
+- 80: a small elven townhouse of the requested logs and moss, three floors, a stepped dark roof and two balconies with lanterns. Its sides are partly open posts and glass, its rooms are bare, and it is a few blocks wider than asked. All of that is acceptable at 80.
+- 70: a beach hut on stilts with a thatched roof, a porch and a nicely textured dock out to a boat. The hut is more open deck than room. Decent, not perfect.
+- about 65: a steam locomotive that is complete and looks like the request but has nothing special about it.
+- about 50: the same things with a door that cannot be used because blocks stand in front of it; or a locomotive that is too short and looks squashed; or an octopus with stiff straight arms and a cylindrical body.
+- 30-40: a house whose roof is cut off, unfinished; a swamp scene that lies flat on the ground; a hut whose room has no floor and whose dock does not reach it.
+- 20 or less: the subject's defining parts are missing: an octopus with no arms or eyes, a balloon festival with no balloons.
+
+What matters most, in order: the subject and its defining parts are there; the build is finished; its form is right and alive; it works as a place; then detail and texture. Open walls, bare rooms, plain ground and untextured surfaces are small faults: together they move a build from 9 to 8 or from 8 to 7, never below a build that is unfinished, flat or missing its subject. Builds that differ only in small ways should get nearly the same scores; keep big gaps for big differences."""
 
 SYSTEM = f"""You grade Minecraft builds that a program generated from a player's text request. You grade one build at a time, on these axes, each from 0 to 10:
 
@@ -95,6 +123,8 @@ Rules:
 - Score the axes independently: a build can match the request and be crude, or be beautiful and wrong.
 - Before scoring, check what the five pictures cannot show. You have up to {{looks}} looks through the tools: view (any side, any distance), cutaway (remove one side to see a floor plan or a section), inside (stand in a room) and blocks_in (count the blocks in a box). Use them where they could change a score: enclosed spaces, small details the request names, anything that looks wrong from afar. Do not spend looks on what you can already see.
 - Score interior from what a cutaway or an inside look showed you. If the build has enclosed spaces and you did not manage to see into them, say so in the evidence and score interior 3 or lower; what the program says it places inside does not count.
+- Follow the way a player would take: from the ground to the door, through it, and along any route the request names (onto the porch, out along the dock). Look at the places where two parts are supposed to join, and down at the floor when you are inside.
+- The pictures show the game's textures and block shapes. Glass is hard to see in them: use the block counts to tell a glazed wall from an open one.
 - Finish by calling submit once. Evidence is one or two sentences naming what you saw, including which picture or look showed it."""
 
 TOOLS = [

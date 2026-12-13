@@ -1265,7 +1265,7 @@ def main() -> None:
                     help="reply length limit; the base model often needs more than 6,000 to finish a program")
     ap.add_argument("--gpu-max-idle", type=float, default=30,
                     help="minutes without a build before a kept-on GPU (POST /gpu) is turned off")
-    ap.add_argument("--default-model", default="checkpoints/xl_r2_pos",
+    ap.add_argument("--default-model", default="checkpoints/xl2_r2_pos",
                     help='the distilled Ministral student for "model": "default": a checkpoint dir on the Modal '
                          'volume (Modal backend only; with --backend mlx the default is the MLX model)')
     ap.add_argument("--no-references", dest="references", action="store_false",

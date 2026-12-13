@@ -51,3 +51,14 @@ mc/mod/textcraft-build-*.jar
 # sampling logs (they carry local paths)
 training/logs/*_sample.log
 data/runs/
+
+# GRPO rounds: the requests and the results are kept here; samples, judged groups and judge sheets are on HuggingFace
+data/grpo/*
+!data/grpo/*/
+data/grpo/*/*
+!data/grpo/*/prompts.jsonl
+!data/grpo/*/seeds.jsonl
+!data/grpo/*/compare.json
+!data/grpo/*/stats.json
+data/grpo/logs/
+data/sft/

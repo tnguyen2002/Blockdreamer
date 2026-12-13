@@ -1,0 +1,42 @@
+{
+ "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+ "reference": "full",
+ "requests": 160,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "temp": 1.0,
+ "min_p": 0.05,
+ "max_new_tokens": 8192,
+ "built_percent": 29.38,
+ "built_percent_by_seed": [
+  29.38,
+  31.88,
+  26.88
+ ],
+ "built_percent_sd": 2.5,
+ "failures": {
+  "SyntaxError": 82,
+  "TypeError": 79,
+  "NameError": 51,
+  "Timeout": 42,
+  "Forbidden": 35,
+  "ValueError": 26,
+  "AttributeError": 6,
+  "UnboundLocalError": 6,
+  "IndexError": 4,
+  "Crash": 2,
+  "no program": 2,
+  "DSLError": 1,
+  "KeyError": 1,
+  "RecursionError": 1,
+  "no blocks": 1
+ },
+ "cut_off_at_token_limit": 0,
+ "median_blocks_of_builds": 13877,
+ "median_block_types_of_builds": 16,
+ "builds_with_entities_percent": 0.0,
+ "minutes": 76.3
+}

@@ -254,6 +254,45 @@ Position bias was ~50% for all finalists. Full resolution matters: at 1024px jud
 
 ---
 
+### Group judge chosen for GRPO (2026-12-08)
+
+`judge/panel.py` replaces the agentic judge (`judge/grade.py`) as the reward for GRPO. For one request it shows a
+model all of the sampled builds at once, each as the same eight pictures (`judge/sheets.py`) plus exact facts, and
+asks for the rubric-4 axes per build. Two models do this independently (Claude Sonnet 5.5 and GPT-6.1 Terra, via
+OpenRouter) and a build's score is the mean of their totals.
+
+It was picked with `judge/bench.py` against 151 reference scores (0-100 per build) over 40 requests, 4 samples
+each from `sft_v3_r2`. The reference is Claude's own labelling from the eight pictures, not the user's: on runs
+A-D (67 builds, "tune") the labels were made to respect the user's in-game rankings; on runs E-H (84 builds,
+"mine") they are Claude's alone, and G-H were labelled twice independently and used only for the final check.
+The measure that matters for GRPO is the correlation of scores centred on their group's mean ("adv r").
+
+| setup | adv r, E-H | pairs right, E-H | adv r, G-H only | noise of one grading (sd) | $ per build | seconds per group |
+|---|---|---|---|---|---|---|
+| agentic, GLM 5.3 Flash (the previous judge) | 0.62 | 0.72 | 0.51 | 4.3 | 0.003 | 40 |
+| one call per build, fixed views, Flash | 0.57 | 0.69 | 0.32 | 3.4 | 0.001 | 7 |
+| group call, Flash | - | - | 0.39 | 3.9 | 0.001 | 13 |
+| group call, GPT-6.1 Terra | 0.81 | 0.82 | 0.72 | 2.0 | 0.003 | 18 |
+| group call, Qwen4 Max | 0.81 | 0.85 | 0.80 | 3.2 | 0.006 | 46 |
+| group call, Claude Sonnet 5.5 | 0.87 | 0.85 | 0.85 | 2.4 | 0.011 | 8 |
+| group call, Claude Fable 5.2 (one run) | 0.89 | 0.78 | 0.90 | - | 0.049 | 16 |
+| **group call, Sonnet 5.5 + Terra averaged** | **0.90** | **0.94** | **0.90** | **1.5** | **0.014** | **18** |
+| two independent labelling passes by Claude (G-H) | - | - | 0.88 | 3.4 | - | - |
+
+On the user-anchored runs A-D the chosen setup reaches adv r 0.79 (previous judge 0.76): what the user sees in
+the game and Claude does not see in pictures is not recovered by any setup tried.
+
+What did not help, each tried on the leading model: a single 0-100 score instead of axes, a sharper "mistakes to
+avoid" section, 2-6 already-scored groups as worked examples, more reasoning effort, showing the program, one
+combined picture instead of eight, writing reasons before scores, reversing the build order between repeats,
+other axis weights, a third model in the average. Pricier models (GPT-6.2 Sol, Gemini 4 Neon, Claude Opus 5.5)
+were not better than Sonnet 5.5. What helped: judging the group in one call (every model), fixed views instead
+of tool use (noise), and averaging two models from different families.
+
+Caveats: 84 builds over 23 requests is a small sample (differences of about 0.05 in adv r are within noise); all
+builds come from one checkpoint; the reference was made from the same pictures the judges see, so a fault of the
+renderer would be shared and invisible here (one was found and fixed mid-way: mirrored faces drawn see-through).
+
 ## 7. Hard programmatic filters (cheap, catch reward hacking)
 
 **Removed (Dec 6, 2026).** On the v2 prompt set (scenes, terrain, floating islands, underwater builds) every build these checks flagged that was looked at was fine: the "floating" parts were clouds or islands the prompt asked for and the "blobs" were water. The `filters/` package is deleted; a build now only has to run and place blocks, and looks are left to the judge. The original design follows for the record.

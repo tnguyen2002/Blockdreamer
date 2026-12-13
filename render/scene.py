@@ -143,12 +143,13 @@ class Scene:
 
     # ---- pictures ---------------------------------------------------------------------------------------------
 
-    def overview(self) -> list[tuple[str, Path]]:
-        """The whole build from the four corners (30 degrees above the horizon) and from straight above."""
+    def overview(self, sides: tuple = ("ne", "se", "sw", "nw")) -> list[tuple[str, Path]]:
+        """The whole build from the four corners (30 degrees above the horizon), or only those in `sides`, and
+        from straight above."""
         self._load((), self.build["blocks"])
         c, dist = centre(self.lo, self.hi), fit_distance(self.lo, self.hi)
         shots = []
-        for side in ("ne", "se", "sw", "nw"):
+        for side in sides:
             shots.append((f"from the {SIDE_NAMES[side]}", self._shot(f"overview_{side}", orbit(c, side, 30, dist), c)))
         shots.append(("from straight above (north is up)",
                       self._shot("overview_top", orbit(c, "s", 89.9, dist), c, up=(0, 0, -1))))
@@ -248,7 +249,34 @@ class Scene:
         more = f", and {len(counts) - limit} more types" if len(counts) > limit else ""
         return (f"Extent: x = {self.lo[0]}..{self.hi[0] - 1}, y = {self.lo[1]}..{self.hi[1] - 1}, "
                 f"z = {self.lo[2]}..{self.hi[2] - 1} ({size[0]} wide east-west, {size[1]} tall, {size[2]} deep "
-                f"north-south).\n{len(self.cells)} blocks of {len(counts)} types: {top}{more}.")
+                f"north-south).\n{len(self.cells)} blocks of {len(counts)} types: {top}{more}.{self.doors()}")
+
+    def doors(self, limit: int = 8) -> str:
+        """A line on the build's doors: where each is, and whether a player can walk through it (the positions in
+        front of and behind it must be free at foot and head height, and there must be something to stand on)."""
+        lines = []
+        for (x, y, z), state in sorted(self.cells.items()):
+            name, _, props = state.partition("[")
+            if not name.endswith("_door") or "half=upper" in props:
+                continue
+            dx, dz = (1, 0) if ("facing=east" in props or "facing=west" in props) else (0, 1)
+            faults = []
+            for sign, side in ((1, "east" if dx else "south"), (-1, "west" if dx else "north")):
+                px, pz = x + sign * dx, z + sign * dz
+                if not self._fits(px, y, pz):
+                    faults.append(f"blocked on its {side} side by {block_name(self.cells.get((px, y, pz)) or self.cells.get((px, y + 1, pz)))}")
+                elif y > 1 and not any((px, y - d, pz) in self.cells for d in (1, 2)):  # one step down is fine
+                    faults.append(f"nothing to stand on at its {side} side")
+                else:  # one step further: a post or a wall straight ahead also closes a doorway off
+                    ahead = [self.cells.get((px + sign * dx, y + dy, pz + sign * dz)) for dy in (0, 1)]
+                    hit = next((block_name(a) for a in ahead if a and is_solid(block_name(a))), None)  # not a railing
+                    if hit:
+                        faults.append(f"opens straight onto {hit} one step out on its {side} side")
+            lines.append(f"({x}, {y}, {z}) " + ("; ".join(faults) if faults else "clear on both sides"))
+        if not lines:
+            return ""
+        more = f"; and {len(lines) - limit} more" if len(lines) > limit else ""
+        return f"\nDoors ({len(lines)}): " + "; ".join(lines[:limit]) + more + "."
 
 
 # ---- geometry ---------------------------------------------------------------------------------------------------

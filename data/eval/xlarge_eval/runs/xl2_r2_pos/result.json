@@ -1,0 +1,35 @@
+{
+ "model": "/vol/checkpoints/xl2_r2_pos/checkpoint-39",
+ "reference": "student",
+ "requests": 160,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "temp": 1.0,
+ "min_p": 0.05,
+ "max_new_tokens": 8192,
+ "built_percent": 86.67,
+ "built_percent_by_seed": [
+  86.88,
+  87.5,
+  85.62
+ ],
+ "built_percent_sd": 0.95,
+ "failures": {
+  "TypeError": 25,
+  "SyntaxError": 21,
+  "NameError": 5,
+  "ValueError": 4,
+  "Timeout": 3,
+  "IndexError": 3,
+  "ZeroDivisionError": 2,
+  "KeyError": 1
+ },
+ "cut_off_at_token_limit": 0,
+ "median_blocks_of_builds": 49448.0,
+ "median_block_types_of_builds": 39.0,
+ "builds_with_entities_percent": 25.5,
+ "minutes": 41.7
+}

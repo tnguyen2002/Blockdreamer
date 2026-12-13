@@ -1,0 +1,14 @@
+{
+ "prompts": 120,
+ "groups": 120,
+ "samples": 480,
+ "ran": 328,
+ "mean_reward": 36.21,
+ "mean_reward_of_builds": 52.99,
+ "mean_group_sd": 18.53,
+ "tied_groups": 7,
+ "judge": [
+  "openai/gpt-6.1-terra"
+ ],
+ "judge_cost": 1.533
+}
