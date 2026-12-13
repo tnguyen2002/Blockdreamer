@@ -69,10 +69,10 @@ import java.util.stream.Stream;
  * in front of the player, facing them. By default blocks appear while the model is still writing the program
  * (/build/stream). /build undo takes back the last build, or stops and takes back one in progress.
  * /build batch <count> ...: the same request built `count` times at once, so several of the model's completions
- * can be compared. With the mod on the player's client too (singleplayer), builds are not placed straight away,
- * a single /build included: each is shown as a hologram where the build would stand, one at a time; ←/→ switch
- * between them, Enter places the one shown (/build pick <n> does the same) and Backspace discards them all
- * (/build discard). Without the mod on the client they are placed as they are written, a batch side by side in a
+ * can be compared. With the mod on the player's client too (singleplayer), each is shown as a hologram where the
+ * build would stand, one at a time; ←/→ switch between them, Enter places the one shown (/build pick <n> does
+ * the same) and Backspace discards them all (/build discard). A single /build goes up as a hologram too while it
+ * is written, and is placed as soon as it is done. Without the mod on the client they are placed as they are written, a batch side by side in a
  * row, left to right, each a build of its own for /build undo. A prompt rewrite is made once and shared by all.
  * /refine [teacher] <description>: asks for a change to the player's last build. The model is given the program
  * behind it and writes code that runs after it; only the blocks that change are placed, as a step of its own
@@ -1059,6 +1059,11 @@ public class TextcraftBuild implements ModInitializer {
         if (reply.has("entities") && !reply.getAsJsonArray("entities").isEmpty())
             note.append(", ").append(reply.getAsJsonArray("entities").size()).append(" figures");
         holoStatus(pl, r, HoloNet.DONE, note.toString());
+        List<Request> cands = holos.get(r.id);
+        if (r.of == 1 && pl != null && cands != null && cands.size() == 1 && cands.get(0) == r) {
+            pick(server, pl, 0); // a single /build has nothing to choose between: it is placed as soon as it is written
+            return;
+        }
         holoSummary(pl, r);
     }
 

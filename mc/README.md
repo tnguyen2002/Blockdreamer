@@ -109,7 +109,7 @@ the build server running:
 /refine add a chimney and swap the roof for dark oak   # change your last build
 /refine teacher make the windows taller                # the change written by Claude
 /build batch 4 a japanese tea house                   # 4 candidates as holograms: ←/→ switch, Enter places, Backspace discards
-/build a castle on a hill                             # with the mod on your client: a hologram first, Enter places it
+/build a castle on a hill                             # with the mod on your client: a hologram while written, then placed
 /build pick 2      # or place candidate 2 by command; /build discard drops them
 /build undo
 /build warm
@@ -127,8 +127,8 @@ the build server running:
   be rebound under Options → Controls → Textcraft. Holograms leave out water and blocks without a block model
   (chests, signs, beds' block entities) and show no figures; those appear once a candidate is placed. Without
   the mod on the client, the candidates are placed side by side in a row instead, as before.
-  A single `/build` works the same way, as a batch of one: it goes up as a hologram, turns solid when done, and
-  Enter places it (Backspace discards it). Without the mod on the client it is placed as it is written.
+  A single `/build` goes up as a hologram the same way while it is written, and is placed as soon as it is done
+  (/build undo stops it before then, or takes it back after). Without the mod on the client it is placed as it is written.
 - Size: every build is `xlarge` (up to 128 blocks on every axis), the only size the student is trained on, so
   the command takes no size. The program runs on a 128×128×128 grid and the request says so.
 - Reference pictures: `refs` (or `teacher refs`; also with `batch`; only Claude is shown
