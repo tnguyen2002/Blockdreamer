@@ -47,6 +47,12 @@ public class TextcraftClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_TRANSLUCENT.register(ctx -> { if (batch != null) HoloRenderer.render(ctx, batch); });
         HudRenderCallback.EVENT.register(TextcraftClient::hud);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(TextcraftClient::clear));
+        Demo.register(); // only with TEXTCRAFT_DEMO set: a hands-free run for recording a video
+    }
+
+    /** The batch on show, or null. */
+    static HoloRenderer.Batch batch() {
+        return batch;
     }
 
     private static KeyBinding key(String name, int code) {
@@ -141,7 +147,21 @@ public class TextcraftClient implements ClientModInitializer {
     private static final int TILE_W = 14, TILE_H = 9, TILE_GAP = 2;
     /** The panel's size on screen, and how high its bottom edge sits: on the top of the hotbar (22 high). */
     private static final float PANEL_SCALE = 0.7f;
+    /** The hotbar's width: the panel is never wider than the bar it sits on. */
+    private static final int HOTBAR_W = 182;
     private static final int PANEL_LIFT = 22;
+    private static final float PROMPT_SCALE = 0.7f;
+
+    /** The prompt in quotes, cut short with an ellipsis so the panel stays within the hotbar's width. */
+    private static String fit(TextRenderer tr, String prompt) {
+        int max = Math.round((HOTBAR_W / PANEL_SCALE - 10) / PROMPT_SCALE);
+        String q = "\"" + prompt + "\"";
+        if (tr.getWidth(q) <= max) return q;
+        String cut = prompt;
+        while (!cut.isEmpty() && tr.getWidth("\"" + cut + "…\"") > max) cut = cut.substring(0, cut.length() - 1);
+        return "\"" + cut.stripTrailing() + "…\"";
+    }
+
 
     /**
      * The batch panel sitting on the hotbar: the prompt, and under it one tile per candidate (green tick ready,
@@ -156,10 +176,11 @@ public class TextcraftClient implements ClientModInitializer {
         // drawn round (0, 0) and then scaled and moved into place, bottom edge just above the hotbar
         int cx = 0, top = 0;
 
-        String prompt = "\"" + (b.prompt.length() > 70 ? b.prompt.substring(0, 67) + "…" : b.prompt) + "\"";
-        float promptScale = 0.7f;
+        String prompt = fit(tr, b.prompt);
+        float promptScale = PROMPT_SCALE;
         int tilesW = n * TILE_W + (n - 1) * TILE_GAP;
-        int width = Math.max(tilesW, Math.round(tr.getWidth(prompt) * promptScale)) + 10;
+        int width = Math.min(Math.round(HOTBAR_W / PANEL_SCALE),
+                Math.max(tilesW, Math.round(tr.getWidth(prompt) * PROMPT_SCALE)) + 10);
         int promptY = top + 4, tilesY = promptY + 9, bottom = tilesY + TILE_H + 3;
         ctx.getMatrices().push();
         ctx.getMatrices().translate(ctx.getScaledWindowWidth() / 2f, ctx.getScaledWindowHeight() - PANEL_LIFT - bottom * PANEL_SCALE, 0);
