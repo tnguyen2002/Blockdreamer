@@ -1,75 +1,5 @@
 [
   {
-    "id": "0875f8127840",
-    "prompt": "A giant passenger blimp, about 100 blocks long and 30 blocks tall, tied to a mooring tower at a small airfield. The blimp is the centrepiece: a smooth ellipsoid hull of light gray concrete mixed with white concrete for gentle shading, a darker gray belly, and a red concrete stripe wrapping the nose and tail with a stylized winged emblem in red and gold on each side. A stepped gondola of dark oak planks with iron block framing and glass-pane windows hangs beneath the hull, with brass-toned copper block propeller housings on stub pylons at the rear. Four black-and-red tail fins, the lower one larger, and thick brown rope trails from the bow cone down to a 40-block-tall mooring tower of iron blocks and dark oak framing with a lattice truss tapering upward, a red-and-white striped top mast and a winch platform at its base. The airfield around it: a flattened grass-and-dirt site with a coarse dirt and gravel path, two hangars of unequal size built from gray concrete with arched iron-ribbed doors and smooth sandstone trim, a small stone-brick control cabin with glass cupola, a water tower, windsock poles with orange-and-white striped socks, fuel drums, and a few acacia and spruce trees at the plot edges. Sea lanterns under the gondola and lanterns on the tower light it.",
-    "blocks": 34048,
-    "size": [
-      121,
-      62,
-      121
-    ]
-  },
-  {
-    "id": "e7522109bc68",
-    "prompt": "A colossal rubber duck floating in a lake, the centrepiece at roughly 70 blocks long, 55 wide and 60 tall, built from a smooth yellow body of yellow wool and yellow concrete mixed for subtle texture, with orange concrete for the flat bill, eyes of white concrete rings with black concrete pupils set high on the head, and a small tail flicked upward at the rear. The duck sits at the centre of a 120-block plot of shallow green-blue water over sand and gravel, its hull submerged two blocks at the waterline with lily pads, sugar cane and sea grass scattered unevenly near the shores. Around the lake, ground of grass with oak and birch in mixed clusters, a reed-lined cove on one side, and a small wooden dock of stripped spruce planks and spruce logs on the near shore with two rowboats tied alongside. Add gentle waves suggested by lighter water and a stone path from the dock curving to a picnic blanket of red and white wool.",
-    "blocks": 81427,
-    "size": [
-      124,
-      52,
-      124
-    ]
-  },
-  {
-    "id": "41812a554d44",
-    "prompt": "A giant rocket standing on its launch pad fills most of the plot, roughly 100 blocks tall and 40 blocks wide at its widest, built from white concrete and light gray concrete panels for the main hull, with copper blocks and oxidized copper for the trim, orange concrete heat-shield bands around the base of each stage, and dark gray concrete for the engine section. The rocket is the centerpiece: three tapering stages, the lowest stage flaring out over the engine skirt, a pointed nose cone of quartz with a small red-and-white striped antenna on top, circular porthole windows of blue glass running up the fuselage in rows of three, and a lattice gantry tower of iron bars and gray scaffolding climbing the side, topped with a swinging crane arm of stripped spruce logs that reaches over the upper stage. The launch pad itself is a 48-block square of dark gray concrete edged in polished blackstone, set into a wide blast apron of coarse dirt and gravel radiating outward. Around it, the terrain varies: a low blocky launch control building with tinted glass and a rooftop antenna, three lightning rods on masts of different heights, a scattered arrangement of fuel tanks — some cylinders of polished basalt, one squat sphere of copper — connected by pipelines of hoppers and gray concrete, a dirt road with gravel tire tracks leading in from the plot edge, patches of dead bush and dry grass, and two small floodlight towers of lightning rods with lantern heads casting pools of light on the pad. The whole site reads as an operational, weathered spaceport, not a museum piece.",
-    "blocks": 21585,
-    "size": [
-      99,
-      77,
-      111
-    ]
-  },
-  {
-    "id": "51e33c724f71",
-    "prompt": "A massive ocean liner, roughly 110 blocks long and 28 blocks wide, moored alongside a stone quay in a small port town, with the ship as the centrepiece filling most of the plot. The hull tapers toward a raked bow and squared stern, built from white concrete with a light gray concrete waterline stripe and a deep blue band along the bow, sitting 12 blocks above the water with a flat iron-block keel. Six passenger decks step back with recessed window rows of light blue glass, white terracotta pillars between, and a blue terracotta promenade rail. The funnel, 12 blocks tall and slightly raked, is red concrete with a black band, near the stern, with a secondary thinner exhaust behind it. The top deck is the showpiece: a large aft pool 9 blocks across in a cyan terracotta basin with quartz coping, a smaller forward pool, and two intertwining waterslides — one in orange concrete, one in lime — spiralling down three deck levels on quartz support pillars, ending in splash pools at a lower deck. The bridge sits forward with wide dark oak-framed windows; lifeboats in orange hang in davits along deck four. The bow holds a forecastle with anchor chain in gray, and the stern carries the ship name in dark oak lettering. Interior lit by lanterns and sea lanterns inset in ceilings. The port town on the quay: a cobblestone and stone brick terminal building with a calcite clock tower, three wooden cranes of differing heights, stacked shipping containers in varied colours, a lamp-lit cobblestone street with oak lampposts, small boats moored at a wooden pier, and grass patches with spruce trees between the buildings. Water fills the harbour; seagrass and gravel shallows near the quay edge.",
-    "blocks": 75948,
-    "size": [
-      128,
-      48,
-      128
-    ]
-  },
-  {
-    "id": "5a1bf71c9f63",
-    "prompt": "A towering phoenix, about 100 blocks tall, rearing up on curled legs of dark oak logs with talons of deepslate, its body of orange terracotta and magma blocks mixed for texture, chest and neck of yellow and orange wool in a sweeping S-curve, head with a hooked beak of orange terracotta, black obsidian eyes and a raised crest of red wool. Wings flung wide, each 45 blocks long, stepped and tapering to fingered tips: fire-and-red-orange concrete primaries, yellow wool secondaries, ragged trailing edges. The centrepiece tail sweeps down and back 40 blocks, a curved plume of layered red, orange and yellow bands with flame-tipped ends. Setting: a crater of blackstone and magma blocks rimmed with netherrack, scattered lava pools and fire, a few smoldering basalt spires of differing heights, and a ring of hardened ash-like gray concrete paths; a wandering trader with two llamas stands at the crater's edge watching the phoenix. Lighting from magma blocks and lava glow throughout.",
-    "blocks": 34319,
-    "size": [
-      115,
-      79,
-      116
-    ]
-  },
-  {
-    "id": "b7221d508642",
-    "prompt": "A tropical island fortress spanning about 110 blocks: the centrepiece is a sandstone castle keep, 35 blocks tall and 30 wide, with stepped crenellated battlements, and four corner towers 45 blocks tall, each 10 wide, tapering in three stages and topped with bamboo-block caps like green thatched spires. Walls are smooth sandstone with cut-sandstone pillars every 6 blocks, a calcite plinth and cornice trim, recessed arched windows with orange-stained glass, and weathered copper accents on window frames. The arched gatehouse faces a curved dock, flanked by palm trees (oak logs, azalea leaves) of varied heights. Ground is sand with grass patches, a winding path, a small bamboo grove, a market stall with a fisherman villager, two guards in leather armor with crossbows on the gate towers, and a moat canal to the sea.",
-    "blocks": 90266,
-    "size": [
-      120,
-      58,
-      124
-    ]
-  },
-  {
-    "id": "e46ccb111dfe",
-    "prompt": "A massive stepped Mayan pyramid dominating a 128-block jungle plot, the pyramid about 70 blocks square at its mossy stone brick and cobblestone base, rising in nine tapering stepped tiers to a 20-block-wide flat summit platform around 50 blocks high, with a single steep central stair flanked by carved channels of chiseled stone brick and vine-draped stairs running up the south face. Atop the summit, a small limestone temple built of smooth sandstone and chiseled sandstone with an ornate door lintel of chiseled stone brick, two columns, and a small altar of campfires and glowstone. Surrounding the pyramid, an axial plaza of gravel and coarse dirt paths running north, east, and west from the base, lined with broken ruin stubs: about a dozen half-collapsed walls, toppled pillar stelae of stone brick and andesite, and two small eroded platforms 8–12 blocks wide, each differing in size, shape, and state of collapse, placed unevenly along the paths. The rest of the plot is dense jungle: 2×2 and 1×1 jungle and dark oak trees, podzol, mossy cobblestone boulders, azalea, hanging vines on pyramid faces, and a shallow curved stream along the north edge with a small ruin fragment half-sunk in it. Torches and lanterns only at the temple and plaza edges. Weathering throughout: mossy variants mixed into every stone surface, cracked blocks near the top tiers, vines climbing the lower tiers.",
-    "blocks": 112447,
-    "size": [
-      113,
-      55,
-      115
-    ]
-  },
-  {
     "id": "erupting-volcano",
     "prompt": "A huge erupting volcano filling the plot: a lopsided cone of blackstone, basalt and tuff streaked with magma, a crater of glowing lava with a lava fountain and dark smoke plumes of gray and black wool above it, three lava rivers running down the slopes edged with obsidian, and scorched ground, charred dead trees and a small spruce village being swallowed by lava at its foot.",
     "blocks": 283697,
@@ -80,23 +10,93 @@
     ]
   },
   {
-    "id": "6ab1703a749b",
-    "prompt": "A burning harbour clinging to a tall sea stack, with two wooden piers, three moored ships and a stair-cut road spiraling up the stone. Use spruce and oak for the docks, with fire and smoke rising from the warehouses at the top.",
-    "blocks": 41263,
+    "id": "snow-mountain",
+    "prompt": "A towering snow-capped mountain with jagged rocky ridges, glaciers and pine forests on its lower slopes, and a small alpine village with a ski lodge at its foot.",
+    "blocks": 209674,
     "size": [
-      101,
-      79,
-      103
+      117,
+      96,
+      120
     ]
   },
   {
-    "id": "a6e2ad36073e",
-    "prompt": "A white Romanesque revival castle perched on a rugged mountain ridge, occupying most of the 128-block plot with the mountain rising from a forested valley below. The castle is a long white limestone main wing about 70 blocks wide and 30 tall, its centrepiece the tall keep: a square tower roughly 14 blocks across and 55 blocks high, with a steep blue terracotta conical spire and four corner pinnacles. Flanking it, staggered at different heights so the castle follows the rock, are a round gate tower, a square palace block with a three-storey bay window, and a lower gabled hall wall. Walls are smooth quartz with calcite patches mixed in, trimmed with pale granite string courses, cornices, and arched window surrounds; windows are tall and round-arched, 8 to 10 per wing face, some recessed a block for depth. Roofs are steep-pitched blue terracotta with two-block overhangs and small dormer gables. The mountain below is a stepped cone of stone, andesite and gray gravel running up to the castle's plinth, with mossy patches, spruce forest on the lower slopes, a winding gravel path with switchbacks up to the arched entry, a small waterfall dropping into a pool, and a low curtain wall with two small turret houses along the terrace.",
-    "blocks": 159132,
+    "id": "cyberpunk-city",
+    "prompt": "A cyberpunk city at night: neon-lit skyscrapers of black glass, glowing pink and cyan signs, elevated highways weaving between towers, and crowded streets below.",
+    "blocks": 69750,
     "size": [
-      116,
-      103,
-      117
+      120,
+      50,
+      120
+    ]
+  },
+  {
+    "id": "kraken-ship",
+    "prompt": "A giant kraken rising from the sea and dragging a pirate ship under the waves, its tentacles wrapped around the masts and splintering the hull.",
+    "blocks": 76516,
+    "size": [
+      108,
+      28,
+      108
+    ]
+  },
+  {
+    "id": "castle-siege",
+    "prompt": "A medieval stone castle under siege on a hill, with siege towers and trebuchets outside the walls, burning tents and an army camped in the field.",
+    "blocks": 74701,
+    "size": [
+      101,
+      52,
+      112
+    ]
+  },
+  {
+    "id": "cherry-temple",
+    "prompt": "A Japanese temple complex on a hill: a red five-storey pagoda, a wooden main hall with curved tiled roofs, red torii gates over a stone stairway, a koi pond with a bridge, and pink cherry blossom trees all around.",
+    "blocks": 65757,
+    "size": [
+      111,
+      59,
+      111
+    ]
+  },
+  {
+    "id": "giant-robot",
+    "prompt": "A giant robot standing in a ruined city, arms raised, built of iron and steel plates with glowing eyes and a reactor core in its chest, broken buildings and rubble around its feet.",
+    "blocks": 26513,
+    "size": [
+      101,
+      80,
+      101
+    ]
+  },
+  {
+    "id": "sky-islands",
+    "prompt": "Floating sky islands linked by rope bridges, with waterfalls pouring off their edges, little cottages and windmills on top, and roots hanging underneath.",
+    "blocks": 30441,
+    "size": [
+      74,
+      34,
+      81
+    ]
+  },
+  {
+    "id": "amusement-park",
+    "prompt": "A colourful amusement park with a big ferris wheel, a looping roller coaster, a carousel, a striped circus tent and food stalls along winding paths.",
+    "blocks": 14550,
+    "size": [
+      93,
+      49,
+      93
+    ]
+  },
+  {
+    "id": "wizard-tower",
+    "prompt": "A tall crooked wizard's tower of stone with a purple spiral roof, glowing windows, floating crystals around its top, and a small herb garden and pond at its base.",
+    "blocks": 7646,
+    "size": [
+      46,
+      102,
+      49
     ]
   }
 ]
