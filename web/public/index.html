@@ -19,7 +19,9 @@
     #intro a { color: var(--text); }
     #caption { top: 16px; right: 16px; max-width: min(420px, 40vw); padding: 12px 14px; }
     #caption .label { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
-    #caption .prompt { font-style: italic; }
+    #caption .prompt { font-style: italic; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+      overflow: hidden; cursor: pointer; }
+    #caption .prompt.open { -webkit-line-clamp: unset; max-height: 50vh; overflow-y: auto; }
     #caption .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
     #bottom { left: 50%; transform: translateX(-50%); bottom: 16px; width: min(920px, calc(100vw - 32px)); padding: 10px; }
     #ask { display: flex; gap: 8px; }
@@ -62,6 +64,7 @@
     <div id="status"></div>
     <div id="gallery"></div>
   </div>
+  <script>document.getElementById('prompt').addEventListener('click', e => e.currentTarget.classList.toggle('open'))</script>
   <script src="config.js"></script>
   <script src="index.js"></script>
 </body>
