@@ -1,262 +1,102 @@
 [
- {
-  "id": "0875f8127840",
-  "prompt": "A giant passenger blimp, about 100 blocks long and 30 blocks tall, tied to a mooring tower at a small airfield. The blimp is the centrepiece: a smooth ellipsoid hull of light gray concrete mixed with white concrete for gentle shading, a darker gray belly, and a red concrete stripe wrapping the nose and tail with a stylized winged emblem in red and gold on each side. A stepped gondola of dark oak planks with iron block framing and glass-pane windows hangs beneath the hull, with brass-toned copper block propeller housings on stub pylons at the rear. Four black-and-red tail fins, the lower one larger, and thick brown rope trails from the bow cone down to a 40-block-tall mooring tower of iron blocks and dark oak framing with a lattice truss tapering upward, a red-and-white striped top mast and a winch platform at its base. The airfield around it: a flattened grass-and-dirt site with a coarse dirt and gravel path, two hangars of unequal size built from gray concrete with arched iron-ribbed doors and smooth sandstone trim, a small stone-brick control cabin with glass cupola, a water tower, windsock poles with orange-and-white striped socks, fuel drums, and a few acacia and spruce trees at the plot edges. Sea lanterns under the gondola and lanterns on the tower light it.",
-  "blocks": 34048,
-  "size": [
-   121,
-   62,
-   121
-  ]
- },
- {
-  "id": "e7522109bc68",
-  "prompt": "A colossal rubber duck floating in a lake, the centrepiece at roughly 70 blocks long, 55 wide and 60 tall, built from a smooth yellow body of yellow wool and yellow concrete mixed for subtle texture, with orange concrete for the flat bill, eyes of white concrete rings with black concrete pupils set high on the head, and a small tail flicked upward at the rear. The duck sits at the centre of a 120-block plot of shallow green-blue water over sand and gravel, its hull submerged two blocks at the waterline with lily pads, sugar cane and sea grass scattered unevenly near the shores. Around the lake, ground of grass with oak and birch in mixed clusters, a reed-lined cove on one side, and a small wooden dock of stripped spruce planks and spruce logs on the near shore with two rowboats tied alongside. Add gentle waves suggested by lighter water and a stone path from the dock curving to a picnic blanket of red and white wool.",
-  "blocks": 81427,
-  "size": [
-   124,
-   52,
-   124
-  ]
- },
- {
-  "id": "41812a554d44",
-  "prompt": "A giant rocket standing on its launch pad fills most of the plot, roughly 100 blocks tall and 40 blocks wide at its widest, built from white concrete and light gray concrete panels for the main hull, with copper blocks and oxidized copper for the trim, orange concrete heat-shield bands around the base of each stage, and dark gray concrete for the engine section. The rocket is the centerpiece: three tapering stages, the lowest stage flaring out over the engine skirt, a pointed nose cone of quartz with a small red-and-white striped antenna on top, circular porthole windows of blue glass running up the fuselage in rows of three, and a lattice gantry tower of iron bars and gray scaffolding climbing the side, topped with a swinging crane arm of stripped spruce logs that reaches over the upper stage. The launch pad itself is a 48-block square of dark gray concrete edged in polished blackstone, set into a wide blast apron of coarse dirt and gravel radiating outward. Around it, the terrain varies: a low blocky launch control building with tinted glass and a rooftop antenna, three lightning rods on masts of different heights, a scattered arrangement of fuel tanks \u2014 some cylinders of polished basalt, one squat sphere of copper \u2014 connected by pipelines of hoppers and gray concrete, a dirt road with gravel tire tracks leading in from the plot edge, patches of dead bush and dry grass, and two small floodlight towers of lightning rods with lantern heads casting pools of light on the pad. The whole site reads as an operational, weathered spaceport, not a museum piece.",
-  "blocks": 21585,
-  "size": [
-   99,
-   77,
-   111
-  ]
- },
- {
-  "id": "027ec6e62ed4",
-  "prompt": "A colossal nordic woolly mammoth bust, roughly 80 blocks tall and 100 wide, rising from a stepped circular stone base about 40 blocks across at the plot's centre. The head and shoulders are sculpted from coarse brown wool mixed with brown terracotta for shaggy texture, with a domed forehead, small dark eyes of black concrete set under a heavy brow, and a raised trunk curling down and inward. Two sweeping tusks of bone blocks with polished andesite tips curve out and up, the left slightly longer. The base is polished andesite and stone bricks with chiseled stone brick knotwork bands around its drum, topped by a mossy stone brick trim. Weathering shows as moss and exposed cobblestone on the shoulders' underside. Around the base, a gravel clearing with scattered spruce trees, snow patches, and two carved runestone pillars; a villager shepherd with three sheep stands at the treeline.",
-  "blocks": 31441,
-  "size": [
-   82,
-   58,
-   81
-  ]
- },
- {
-  "id": "ac7ae8853185",
-  "prompt": "A three-masted galleon moored along the riverbank, occupying most of the plot at roughly 100 blocks long and 55 blocks tall to the top of the mainmast, with a busy market-day river crossing filling the remainder. The galleon is the centrepiece: a curved hull of dark oak planks mixed with stripped oak for weathered streaks, a raised sterncastle and forecastle in spruce with deep oak trim, and three masts of spruce logs with layered canvas sails \u2014 the mainmast tallest, fore and aft masts shorter, sails billowing at different angles from white wool panels with red and blue wool stripes on the main sail. The stern is ornate, with stepped quarter galleries, gold-block accents, lanterns, and a carved nameplate of dark oak buttons. Railings of oak fences, anchor chains of iron blocks, cannons of black concrete through gun ports along the hull. Alongside the docks, planked in oak with cobblestone and andesite edging, mooring posts of spruce with ropes, and two rowboats of varied colours tied up. A five-block-wide arched cobblestone bridge with andesite trim and stone-brick buttresses crosses the river at mid-plot, crowded with market stalls of awnings in alternating red, orange, and white wool on spruce frames, each stall a different size and goods: fruit in leaf blocks, fish barrels, pottery and bread stands. The river runs diagonally through a gravel and grass riverbank with reeds, oak trees, lantern-lit cobbled paths, a small customs house of brick with a slate-deepslate roof at the bridge foot, crates, barrels, wandering villagers, and string pennant lines strung between the masts and dock posts. Lighting from lanterns on poles, hanging lanterns under the bridge arches, and campfires at food stalls.",
-  "blocks": 22489,
-  "size": [
-   120,
-   52,
-   120
-  ]
- },
- {
-  "id": "d32040c7244b",
-  "prompt": "A tall wizard's tower rising from the summit of a terraced hill fort mound, filling most of a 128-block jungle plot. The mound is a stepped drum about 90 blocks across and 30 tall in three grass terraces, each lip edged with coarse dirt and hanging vines, with a single switchback path of mossy cobblestone and jungle planks climbing from a dug canoe landing on a small lagoon at the base to the summit gate. The centrepiece is the tower itself: a 14-block-diameter cylinder of stone bricks with mossy stone brick and andesite mixed in for weathered texture, rising 55 blocks and tapering in three stages \u2014 a broad rusted-copper-roofed drum at half height, a narrower upper stage, then a steep conical roof of dark oxidised copper overhung 2 blocks on cut-copper guttering. Four smaller octagonal turrets of 6-block diameter and 30 blocks height cluster asymmetrically at the mound's shoulder, joined by a flying stone-brick bridge; each has its own smaller copper cone, one leaky and green with verdigris. A deep plinth of polished basalt rings the tower base, tall arched windows of pale blue stained glass sit in 2-block recessed frames with stone brick stairs for sills and awnings of mangrove slabs, and the entrance is a 4-block-high pointed arch beneath a hanging lantern of soul fire in a blackstone sconce. Climb a spiral of spruce stairs inside the hollow shell to a top balcony ringed with candle lanterns. The jungle fills the terraces unevenly: tall jungle trunks with azalea canopies, clusters of bamboo, flowering azalea bushes, pink and red petals, spore blossoms hanging from terrace edges, and two or three leaning jungle \"palm\" trunks built from slanted logs with big azalea-leaf crowns.",
-  "blocks": 74936,
-  "size": [
-   106,
-   70,
-   93
-  ]
- },
- {
-  "id": "6ab1703a749b",
-  "prompt": "A burning harbour clinging to a tall sea stack, with two wooden piers, three moored ships and a stair-cut road spiraling up the stone. Use spruce and oak for the docks, with fire and smoke rising from the warehouses at the top.",
-  "blocks": 41263,
-  "size": [
-   101,
-   79,
-   103
-  ]
- },
- {
-  "id": "91d9e286b39a",
-  "prompt": "A tiger mid-pounce, about 20 blocks long, built from orange wool with black wool stripes, white wool chest, muzzle and paws, leaping diagonally across the plot: front legs raised and extended forward, head low, hind legs stretched back off the ground, black-tipped tail streaming behind for balance. It stands on a large medieval cobblestone plinth, 40 blocks wide and 6 tall, with stone brick trim, mossy cobblestone weathering at the base, and four wall torches on stone brick posts at the corners. The rest of the plot is rough grass with a worn dirt path circling the plinth, a small wood-and-cobble well to one side, hay bales and a fence corner nearby, and scattered coarse dirt patches. Three white rabbits scatter along the path ahead of the tiger, mid-flee, and one villager farmer in leather clothes stands frozen by the well holding a wheat bundle, staring up at it.",
-  "blocks": 10268,
-  "size": [
-   66,
-   24,
-   61
-  ]
- },
- {
-  "id": "b7221d508642",
-  "prompt": "A tropical island fortress spanning about 110 blocks: the centrepiece is a sandstone castle keep, 35 blocks tall and 30 wide, with stepped crenellated battlements, and four corner towers 45 blocks tall, each 10 wide, tapering in three stages and topped with bamboo-block caps like green thatched spires. Walls are smooth sandstone with cut-sandstone pillars every 6 blocks, a calcite plinth and cornice trim, recessed arched windows with orange-stained glass, and weathered copper accents on window frames. The arched gatehouse faces a curved dock, flanked by palm trees (oak logs, azalea leaves) of varied heights. Ground is sand with grass patches, a winding path, a small bamboo grove, a market stall with a fisherman villager, two guards in leather armor with crossbows on the gate towers, and a moat canal to the sea.",
-  "blocks": 90266,
-  "size": [
-   120,
-   58,
-   124
-  ]
- },
- {
-  "id": "f3906378f2ed",
-  "prompt": "A ruined lighthouse rising from a coral reef deep underwater, its tower rusted and flooded, with broken windows, sea lanterns sputtering and kelp wrapping the walls. Around its base two divers in makeshift scrap armor face off with tridents among brain and fire coral, a ring of wreckage and sunken crates marking their arena. Use weathered copper, cracked stone bricks and prismarine so it feels like a drowned world after the fall.",
-  "blocks": 10759,
-  "size": [
-   31,
-   19,
-   31
-  ]
- },
- {
-  "id": "37c40f08e8d7",
-  "prompt": "An Aztec-style frontier fort of red sandstone and terracotta on top of a badlands mesa, with four stepped corner towers around a courtyard where a giant white concrete egg is cracking open. The mesa should be roughly 100 blocks wide with orange, yellow and white terracotta bands.",
-  "blocks": 107299,
-  "size": [
-   99,
-   39,
-   94
-  ]
- },
- {
-  "id": "5a1bf71c9f63",
-  "prompt": "A towering phoenix, about 100 blocks tall, rearing up on curled legs of dark oak logs with talons of deepslate, its body of orange terracotta and magma blocks mixed for texture, chest and neck of yellow and orange wool in a sweeping S-curve, head with a hooked beak of orange terracotta, black obsidian eyes and a raised crest of red wool. Wings flung wide, each 45 blocks long, stepped and tapering to fingered tips: fire-and-red-orange concrete primaries, yellow wool secondaries, ragged trailing edges. The centrepiece tail sweeps down and back 40 blocks, a curved plume of layered red, orange and yellow bands with flame-tipped ends. Setting: a crater of blackstone and magma blocks rimmed with netherrack, scattered lava pools and fire, a few smoldering basalt spires of differing heights, and a ring of hardened ash-like gray concrete paths; a wandering trader with two llamas stands at the crater's edge watching the phoenix. Lighting from magma blocks and lava glow throughout.",
-  "blocks": 34319,
-  "size": [
-   115,
-   79,
-   116
-  ]
- },
- {
-  "id": "ea94b81c5c0f",
-  "prompt": "An old stone brick clock tower is being excavated in a forest of giant red and brown mushrooms, with only its upper half and cracked clock face above the dirt. Scaffolding, ladders and mining pits ring the dig site, and buckets, chests and torches are scattered around the workers' camp. Mycelium paths wind between the towering mushroom stems toward the tower.",
-  "blocks": 27162,
-  "size": [
-   90,
-   48,
-   91
-  ]
- },
- {
-  "id": "51e33c724f71",
-  "prompt": "A massive ocean liner, roughly 110 blocks long and 28 blocks wide, moored alongside a stone quay in a small port town, with the ship as the centrepiece filling most of the plot. The hull tapers toward a raked bow and squared stern, built from white concrete with a light gray concrete waterline stripe and a deep blue band along the bow, sitting 12 blocks above the water with a flat iron-block keel. Six passenger decks step back with recessed window rows of light blue glass, white terracotta pillars between, and a blue terracotta promenade rail. The funnel, 12 blocks tall and slightly raked, is red concrete with a black band, near the stern, with a secondary thinner exhaust behind it. The top deck is the showpiece: a large aft pool 9 blocks across in a cyan terracotta basin with quartz coping, a smaller forward pool, and two intertwining waterslides \u2014 one in orange concrete, one in lime \u2014 spiralling down three deck levels on quartz support pillars, ending in splash pools at a lower deck. The bridge sits forward with wide dark oak-framed windows; lifeboats in orange hang in davits along deck four. The bow holds a forecastle with anchor chain in gray, and the stern carries the ship name in dark oak lettering. Interior lit by lanterns and sea lanterns inset in ceilings. The port town on the quay: a cobblestone and stone brick terminal building with a calcite clock tower, three wooden cranes of differing heights, stacked shipping containers in varied colours, a lamp-lit cobblestone street with oak lampposts, small boats moored at a wooden pier, and grass patches with spruce trees between the buildings. Water fills the harbour; seagrass and gravel shallows near the quay edge.",
-  "blocks": 75948,
-  "size": [
-   128,
-   48,
-   128
-  ]
- },
- {
-  "id": "2a43324fe4c3",
-  "prompt": "A blackstone gothic watchtower, roughly 90 blocks tall, rising from the exact centre of a gigantic amethyst geode sliced cleanly in half. The geode interior, about 120 blocks across, is ringed in concentric layers: the innermost a thick crust of budding amethyst and amethyst crystal clusters of varying heights, then a band of smooth calcite, then smooth basalt forming the outer rim where the geode meets cut stone and dark void beyond. The tower itself tapers in three stepped stages: a broad 25-wide blackstone base with polished blackstone plinth and buttresses at each corner, a 17-wide middle stage in blackstone mixed with gilded blackstone accents, and an octagonal 11-wide crown capped by a steep polished deepslate spire roof with four crocketed corner turrets. Deep set arched windows of amethyst-stained glass, taller on the middle stage, glow with purple light; lanterns on chains hang from pointed archways, and the entrance is a recessed pointed portal with polished blackstone steps. Bud amethyst sprouts from wall ledges, and calcite dusting weathers the tower's lower buttresses.",
-  "blocks": 272260,
-  "size": [
-   101,
-   105,
-   101
-  ]
- },
- {
-  "id": "e2695062f2d7",
-  "prompt": "A viking longship burning in a calm sheltered bay, flames climbing its sail and smoke rising high above the water. Around the bay sits a Mediterranean harbor town of whitewashed walls, terracotta roofs and stone quays, with villagers' boats pulled up on the shore. Use orange and red wool or fire on the ship, dark oak for the hull, and turquoise water framed by rocky headlands.",
-  "blocks": 26396,
-  "size": [
-   101,
-   40,
-   105
-  ]
- },
- {
-  "id": "f28904695399",
-  "prompt": "A giant seahorse sculpture, about 70 blocks tall and 60 long, curled-tail, built in a steampunk style from copper blocks, weathered to show age. Its body is mainly copper blocks and exposed copper mixed for texture, with cut copper and oxidized cut copper as plate armor bands wrapping each body segment and copper grates as gill vents on its head. The snout is a long tapered copper pipe; fins are made of lightning rods and pipes fanning out like brass machinery, with copper bulbs at the joints. A huge spiral eye of polished blackstone and copper on each side of the head. The tail curls into a full spiral three blocks thick. It stands mounted on a riveted copper-and-iron gear base on a small cobbled dockyard plot, with a crane, oil lamps, two smiths in leather working at an anvil, and a cat napping on a crate.",
-  "blocks": 7617,
-  "size": [
-   61,
-   62,
-   61
-  ]
- },
- {
-  "id": "a6e2ad36073e",
-  "prompt": "A white Romanesque revival castle perched on a rugged mountain ridge, occupying most of the 128-block plot with the mountain rising from a forested valley below. The castle is a long white limestone main wing about 70 blocks wide and 30 tall, its centrepiece the tall keep: a square tower roughly 14 blocks across and 55 blocks high, with a steep blue terracotta conical spire and four corner pinnacles. Flanking it, staggered at different heights so the castle follows the rock, are a round gate tower, a square palace block with a three-storey bay window, and a lower gabled hall wall. Walls are smooth quartz with calcite patches mixed in, trimmed with pale granite string courses, cornices, and arched window surrounds; windows are tall and round-arched, 8 to 10 per wing face, some recessed a block for depth. Roofs are steep-pitched blue terracotta with two-block overhangs and small dormer gables. The mountain below is a stepped cone of stone, andesite and gray gravel running up to the castle's plinth, with mossy patches, spruce forest on the lower slopes, a winding gravel path with switchbacks up to the arched entry, a small waterfall dropping into a pool, and a low curtain wall with two small turret houses along the terrace.",
-  "blocks": 159132,
-  "size": [
-   116,
-   103,
-   117
-  ]
- },
- {
-  "id": "ce2a317f66d4",
-  "prompt": "A 100-block-tall goddess statue of smooth quartz with gold-block hair and a flowing light blue robe, one arm raised holding a glowing lantern, standing on a three-tiered deepslate plinth with four grand staircases and a plaza ringed by eight columns.",
-  "blocks": 38611,
-  "size": [
-   111,
-   120,
-   111
-  ]
- },
- {
-  "id": "8c10603b7976",
-  "prompt": "A gothic cathedral with two front towers and one central spire, built from deepslate bricks and stained glass, rising alone from a white calcite and smooth quartz salt flat. Two knights duel on the open flat in front of its doors, watched by a dozen armor-stand onlookers spread in a loose ring.",
-  "blocks": 29087,
-  "size": [
-   120,
-   59,
-   120
-  ]
- },
- {
-  "id": "413478875871",
-  "prompt": "A tall striped lighthouse is being hauled across a frozen lake on a huge wooden sledge, tilted slightly as teams of figures pull it with long chain ropes. Packed ice and snow stretch out in every direction, with deep drag grooves trailing behind the sledge and cracks spreading in the ice near the front. A small fishing camp of spruce huts watches from the far shore under snowy pines.",
-  "blocks": 17803,
-  "size": [
-   109,
-   68,
-   112
-  ]
- },
- {
-  "id": "e46ccb111dfe",
-  "prompt": "A massive stepped Mayan pyramid dominating a 128-block jungle plot, the pyramid about 70 blocks square at its mossy stone brick and cobblestone base, rising in nine tapering stepped tiers to a 20-block-wide flat summit platform around 50 blocks high, with a single steep central stair flanked by carved channels of chiseled stone brick and vine-draped stairs running up the south face. Atop the summit, a small limestone temple built of smooth sandstone and chiseled sandstone with an ornate door lintel of chiseled stone brick, two columns, and a small altar of campfires and glowstone. Surrounding the pyramid, an axial plaza of gravel and coarse dirt paths running north, east, and west from the base, lined with broken ruin stubs: about a dozen half-collapsed walls, toppled pillar stelae of stone brick and andesite, and two small eroded platforms 8\u201312 blocks wide, each differing in size, shape, and state of collapse, placed unevenly along the paths. The rest of the plot is dense jungle: 2\u00d72 and 1\u00d71 jungle and dark oak trees, podzol, mossy cobblestone boulders, azalea, hanging vines on pyramid faces, and a shallow curved stream along the north edge with a small ruin fragment half-sunk in it. Torches and lanterns only at the temple and plaza edges. Weathering throughout: mossy variants mixed into every stone surface, cracked blocks near the top tiers, vines climbing the lower tiers.",
-  "blocks": 112447,
-  "size": [
-   113,
-   55,
-   115
-  ]
- },
- {
-  "id": "ff2913667c42",
-  "prompt": "A colossal chrome-and-glass sci-fi sphinx crouched among mangrove roots, occupying most of a 128-block plot. The sphinx itself is about 70 blocks long and 45 tall: a sleek angular body of iron blocks and smooth quartz panels as the chrome, with light-blue and black stained glass inset across its chest, flanks and face for the glass. Its stylised face is elongated with glowing cyan glass eyes, a stepped quartz crest between ears, and a broad ribbed collar of copper blocks. Crouched pose: front legs extended forward with paneled shins and clawed copper toes, haunches massive and stepped, tail curving around one flank, small translucent glass wings folded along the ribs. The chest bears a recessed glowing panel of sea lanterns behind glass. Around it, brackish water and mud channel through mangrove roots: mangrove logs, mangrove prop roots, mud blocks, seagrass and vines, with a few true mangrove trees taller near the sphinx. Six raised farm platforms of smooth stone and polished andesite stand at varying heights (10\u201318 blocks) and sizes (12\u201324 blocks wide), unevenly placed, connected by stairs and copper walkways; some support wheat, others carrots, potatoes and glow berry vines on strings of copper. Three harvester machines \u2014 blocky construct-style rigs of iron, copper and pistons, each different (a tall combine-like one, a wide low one, a small tracked one) \u2014 rest among the crops. Stone-brick path segments and a few lanterns on copper posts finish the plot.",
-  "blocks": 50962,
-  "size": [
-   120,
-   49,
-   120
-  ]
- },
- {
-  "id": "8dca0b230d9e",
-  "prompt": "A walled medieval town filling most of a 128-block plot, with a stone curtain wall about 8 blocks tall and 2 thick ringing the site, punctured by two gatehouses with iron-bar portcullises and flanked by square flanking towers 12 blocks tall with crenellated stone-brick tops. The centrepiece is the castle up on the hill in the back corner: a raised cobblestone-and-andesite plateau 20 blocks above the town, reached by a winding gravel road, holding a keep of polished andesite with deepslate trim, four corner turrets 25 blocks tall with conical dark-oak roofs, a curtain wall with machicolations, and a banner-flying gate. Below, the market square sits at the town's centre: 20 by 20 cobblestone with a stone-brick fountain ringed by sea lanterns, surrounded by timber-framed houses of spruce planks, white terracotta plaster and dark-oak beams with steep spruce-stair roofs, their stalls shaded by striped white and red wool awnings. The church stands opposite, 15 by 10 blocks of stone bricks with buttresses, tall arched stained-glass windows, a steep copper-roofed nave and a 20-block bell tower with an iron bell. Streets are gravel and andesite cobble, lit by lanterns on dark-oak posts, curving unevenly between buildings of differing heights. Fill the remaining ground with a wheat and carrot farm plot, a small stable, a well, scattered oak trees outside the walls, and a moat-like stream crossing under the road at the far gate.",
-  "blocks": 45545,
-  "size": [
-   115,
-   56,
-   118
-  ]
- },
- {
-  "id": "08f7ba4d31d7",
-  "prompt": "A towering tyrannosaur skeleton rears upright on its hind legs, about 80 blocks tall, built entirely from bone blocks: a long arched spine curving up to a gaping skull with open jaws, deepslate eye sockets, and bone ribs sweeping around a hollow chest. Every joint \u2014 hips, knees, shoulders, jaw hinges \u2014 is braced with riveted polished iron plates and copper bolts, with piston blocks and iron trapdoors standing in as tendons at knees and jaw. It stands on a circular polished deepslate plinth 40 blocks wide, ringed by cut copper railings with hanging copper lanterns on chains. Around it, a museum floor of polished deepslate and copper grates, four irregularly spaced smaller skeleton pedestals (a ribcage, a skull, a tail, a leg bone), and deepslate-tile paths. A few villagers in suits wander the floor, one lecturing near the skull.",
-  "blocks": 21940,
-  "size": [
-   113,
-   67,
-   113
-  ]
- },
- {
-  "id": "86ab62f03930",
-  "prompt": "A monumental Elizabethan clock tower rising 95 blocks tall beside its parliament building on a grassy Westminster riverbank plot 120 blocks across. The centrepiece is the clock tower: a 14x14 sandstone shaft with brick-red terracotta detailing, recessed arched windows on each face every 8 blocks, corner pilasters of polished andesite, a steep pyramidal spire of dark oak and deepslate with a gilded tip of gold blocks, and a 9x9 clock face of white quartz with blackstone hands and rim on all four sides at height 70. Behind and linked by a low bridge wing stands the palace: a 70-block-long, 15-block-high range of sandstone walls with brick trim, vertical buttresses every 6 blocks, a line of pointed quartz windows between them, and steep dark oak pitched roofs with two slim octagonal turrets. A second smaller tower, 40 blocks tall with its own spire, caps the far end. The Thames runs along one plot edge as a 20-block-wide water strip with a stone brick embankment, iron-bar railings, willow and oak trees along a gravel path, and two moated lamp posts of fence and sea lantern. Vary roofline heights, window widths and tree sizes so nothing repeats on a strict grid.",
-  "blocks": 34228,
-  "size": [
-   120,
-   104,
-   120
-  ]
- }
+  {
+    "id": "0875f8127840",
+    "prompt": "A giant passenger blimp, about 100 blocks long and 30 blocks tall, tied to a mooring tower at a small airfield. The blimp is the centrepiece: a smooth ellipsoid hull of light gray concrete mixed with white concrete for gentle shading, a darker gray belly, and a red concrete stripe wrapping the nose and tail with a stylized winged emblem in red and gold on each side. A stepped gondola of dark oak planks with iron block framing and glass-pane windows hangs beneath the hull, with brass-toned copper block propeller housings on stub pylons at the rear. Four black-and-red tail fins, the lower one larger, and thick brown rope trails from the bow cone down to a 40-block-tall mooring tower of iron blocks and dark oak framing with a lattice truss tapering upward, a red-and-white striped top mast and a winch platform at its base. The airfield around it: a flattened grass-and-dirt site with a coarse dirt and gravel path, two hangars of unequal size built from gray concrete with arched iron-ribbed doors and smooth sandstone trim, a small stone-brick control cabin with glass cupola, a water tower, windsock poles with orange-and-white striped socks, fuel drums, and a few acacia and spruce trees at the plot edges. Sea lanterns under the gondola and lanterns on the tower light it.",
+    "blocks": 34048,
+    "size": [
+      121,
+      62,
+      121
+    ]
+  },
+  {
+    "id": "e7522109bc68",
+    "prompt": "A colossal rubber duck floating in a lake, the centrepiece at roughly 70 blocks long, 55 wide and 60 tall, built from a smooth yellow body of yellow wool and yellow concrete mixed for subtle texture, with orange concrete for the flat bill, eyes of white concrete rings with black concrete pupils set high on the head, and a small tail flicked upward at the rear. The duck sits at the centre of a 120-block plot of shallow green-blue water over sand and gravel, its hull submerged two blocks at the waterline with lily pads, sugar cane and sea grass scattered unevenly near the shores. Around the lake, ground of grass with oak and birch in mixed clusters, a reed-lined cove on one side, and a small wooden dock of stripped spruce planks and spruce logs on the near shore with two rowboats tied alongside. Add gentle waves suggested by lighter water and a stone path from the dock curving to a picnic blanket of red and white wool.",
+    "blocks": 81427,
+    "size": [
+      124,
+      52,
+      124
+    ]
+  },
+  {
+    "id": "41812a554d44",
+    "prompt": "A giant rocket standing on its launch pad fills most of the plot, roughly 100 blocks tall and 40 blocks wide at its widest, built from white concrete and light gray concrete panels for the main hull, with copper blocks and oxidized copper for the trim, orange concrete heat-shield bands around the base of each stage, and dark gray concrete for the engine section. The rocket is the centerpiece: three tapering stages, the lowest stage flaring out over the engine skirt, a pointed nose cone of quartz with a small red-and-white striped antenna on top, circular porthole windows of blue glass running up the fuselage in rows of three, and a lattice gantry tower of iron bars and gray scaffolding climbing the side, topped with a swinging crane arm of stripped spruce logs that reaches over the upper stage. The launch pad itself is a 48-block square of dark gray concrete edged in polished blackstone, set into a wide blast apron of coarse dirt and gravel radiating outward. Around it, the terrain varies: a low blocky launch control building with tinted glass and a rooftop antenna, three lightning rods on masts of different heights, a scattered arrangement of fuel tanks — some cylinders of polished basalt, one squat sphere of copper — connected by pipelines of hoppers and gray concrete, a dirt road with gravel tire tracks leading in from the plot edge, patches of dead bush and dry grass, and two small floodlight towers of lightning rods with lantern heads casting pools of light on the pad. The whole site reads as an operational, weathered spaceport, not a museum piece.",
+    "blocks": 21585,
+    "size": [
+      99,
+      77,
+      111
+    ]
+  },
+  {
+    "id": "51e33c724f71",
+    "prompt": "A massive ocean liner, roughly 110 blocks long and 28 blocks wide, moored alongside a stone quay in a small port town, with the ship as the centrepiece filling most of the plot. The hull tapers toward a raked bow and squared stern, built from white concrete with a light gray concrete waterline stripe and a deep blue band along the bow, sitting 12 blocks above the water with a flat iron-block keel. Six passenger decks step back with recessed window rows of light blue glass, white terracotta pillars between, and a blue terracotta promenade rail. The funnel, 12 blocks tall and slightly raked, is red concrete with a black band, near the stern, with a secondary thinner exhaust behind it. The top deck is the showpiece: a large aft pool 9 blocks across in a cyan terracotta basin with quartz coping, a smaller forward pool, and two intertwining waterslides — one in orange concrete, one in lime — spiralling down three deck levels on quartz support pillars, ending in splash pools at a lower deck. The bridge sits forward with wide dark oak-framed windows; lifeboats in orange hang in davits along deck four. The bow holds a forecastle with anchor chain in gray, and the stern carries the ship name in dark oak lettering. Interior lit by lanterns and sea lanterns inset in ceilings. The port town on the quay: a cobblestone and stone brick terminal building with a calcite clock tower, three wooden cranes of differing heights, stacked shipping containers in varied colours, a lamp-lit cobblestone street with oak lampposts, small boats moored at a wooden pier, and grass patches with spruce trees between the buildings. Water fills the harbour; seagrass and gravel shallows near the quay edge.",
+    "blocks": 75948,
+    "size": [
+      128,
+      48,
+      128
+    ]
+  },
+  {
+    "id": "5a1bf71c9f63",
+    "prompt": "A towering phoenix, about 100 blocks tall, rearing up on curled legs of dark oak logs with talons of deepslate, its body of orange terracotta and magma blocks mixed for texture, chest and neck of yellow and orange wool in a sweeping S-curve, head with a hooked beak of orange terracotta, black obsidian eyes and a raised crest of red wool. Wings flung wide, each 45 blocks long, stepped and tapering to fingered tips: fire-and-red-orange concrete primaries, yellow wool secondaries, ragged trailing edges. The centrepiece tail sweeps down and back 40 blocks, a curved plume of layered red, orange and yellow bands with flame-tipped ends. Setting: a crater of blackstone and magma blocks rimmed with netherrack, scattered lava pools and fire, a few smoldering basalt spires of differing heights, and a ring of hardened ash-like gray concrete paths; a wandering trader with two llamas stands at the crater's edge watching the phoenix. Lighting from magma blocks and lava glow throughout.",
+    "blocks": 34319,
+    "size": [
+      115,
+      79,
+      116
+    ]
+  },
+  {
+    "id": "b7221d508642",
+    "prompt": "A tropical island fortress spanning about 110 blocks: the centrepiece is a sandstone castle keep, 35 blocks tall and 30 wide, with stepped crenellated battlements, and four corner towers 45 blocks tall, each 10 wide, tapering in three stages and topped with bamboo-block caps like green thatched spires. Walls are smooth sandstone with cut-sandstone pillars every 6 blocks, a calcite plinth and cornice trim, recessed arched windows with orange-stained glass, and weathered copper accents on window frames. The arched gatehouse faces a curved dock, flanked by palm trees (oak logs, azalea leaves) of varied heights. Ground is sand with grass patches, a winding path, a small bamboo grove, a market stall with a fisherman villager, two guards in leather armor with crossbows on the gate towers, and a moat canal to the sea.",
+    "blocks": 90266,
+    "size": [
+      120,
+      58,
+      124
+    ]
+  },
+  {
+    "id": "e46ccb111dfe",
+    "prompt": "A massive stepped Mayan pyramid dominating a 128-block jungle plot, the pyramid about 70 blocks square at its mossy stone brick and cobblestone base, rising in nine tapering stepped tiers to a 20-block-wide flat summit platform around 50 blocks high, with a single steep central stair flanked by carved channels of chiseled stone brick and vine-draped stairs running up the south face. Atop the summit, a small limestone temple built of smooth sandstone and chiseled sandstone with an ornate door lintel of chiseled stone brick, two columns, and a small altar of campfires and glowstone. Surrounding the pyramid, an axial plaza of gravel and coarse dirt paths running north, east, and west from the base, lined with broken ruin stubs: about a dozen half-collapsed walls, toppled pillar stelae of stone brick and andesite, and two small eroded platforms 8–12 blocks wide, each differing in size, shape, and state of collapse, placed unevenly along the paths. The rest of the plot is dense jungle: 2×2 and 1×1 jungle and dark oak trees, podzol, mossy cobblestone boulders, azalea, hanging vines on pyramid faces, and a shallow curved stream along the north edge with a small ruin fragment half-sunk in it. Torches and lanterns only at the temple and plaza edges. Weathering throughout: mossy variants mixed into every stone surface, cracked blocks near the top tiers, vines climbing the lower tiers.",
+    "blocks": 112447,
+    "size": [
+      113,
+      55,
+      115
+    ]
+  },
+  {
+    "id": "86ab62f03930",
+    "prompt": "A monumental Elizabethan clock tower rising 95 blocks tall beside its parliament building on a grassy Westminster riverbank plot 120 blocks across. The centrepiece is the clock tower: a 14x14 sandstone shaft with brick-red terracotta detailing, recessed arched windows on each face every 8 blocks, corner pilasters of polished andesite, a steep pyramidal spire of dark oak and deepslate with a gilded tip of gold blocks, and a 9x9 clock face of white quartz with blackstone hands and rim on all four sides at height 70. Behind and linked by a low bridge wing stands the palace: a 70-block-long, 15-block-high range of sandstone walls with brick trim, vertical buttresses every 6 blocks, a line of pointed quartz windows between them, and steep dark oak pitched roofs with two slim octagonal turrets. A second smaller tower, 40 blocks tall with its own spire, caps the far end. The Thames runs along one plot edge as a 20-block-wide water strip with a stone brick embankment, iron-bar railings, willow and oak trees along a gravel path, and two moated lamp posts of fence and sea lantern. Vary roofline heights, window widths and tree sizes so nothing repeats on a strict grid.",
+    "blocks": 34228,
+    "size": [
+      120,
+      104,
+      120
+    ]
+  },
+  {
+    "id": "6ab1703a749b",
+    "prompt": "A burning harbour clinging to a tall sea stack, with two wooden piers, three moored ships and a stair-cut road spiraling up the stone. Use spruce and oak for the docks, with fire and smoke rising from the warehouses at the top.",
+    "blocks": 41263,
+    "size": [
+      101,
+      79,
+      103
+    ]
+  },
+  {
+    "id": "a6e2ad36073e",
+    "prompt": "A white Romanesque revival castle perched on a rugged mountain ridge, occupying most of the 128-block plot with the mountain rising from a forested valley below. The castle is a long white limestone main wing about 70 blocks wide and 30 tall, its centrepiece the tall keep: a square tower roughly 14 blocks across and 55 blocks high, with a steep blue terracotta conical spire and four corner pinnacles. Flanking it, staggered at different heights so the castle follows the rock, are a round gate tower, a square palace block with a three-storey bay window, and a lower gabled hall wall. Walls are smooth quartz with calcite patches mixed in, trimmed with pale granite string courses, cornices, and arched window surrounds; windows are tall and round-arched, 8 to 10 per wing face, some recessed a block for depth. Roofs are steep-pitched blue terracotta with two-block overhangs and small dormer gables. The mountain below is a stepped cone of stone, andesite and gray gravel running up to the castle's plinth, with mossy patches, spruce forest on the lower slopes, a winding gravel path with switchbacks up to the arched entry, a small waterfall dropping into a pool, and a low curtain wall with two small turret houses along the terrace.",
+    "blocks": 159132,
+    "size": [
+      116,
+      103,
+      117
+    ]
+  }
 ]
