@@ -34,6 +34,7 @@
       border: 2px solid transparent; background: #24303c; cursor: pointer; }
     #gallery button.on { border-color: #fff; }
     #gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .embed #intro { display: none; }
     @media (max-width: 700px) {
       #caption { display: none; }
       #intro { right: 16px; max-width: none; }
@@ -42,6 +43,7 @@
   </style>
 </head>
 <body>
+  <script>if (/[?&]embed\b/.test(location.search)) document.body.classList.add('embed')</script>
   <div id="intro" class="panel">
     <h1>textcraft</h1>
     <p>Type a build and watch a small open model write it, block by block. An 8B model, trained with
