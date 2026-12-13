@@ -2,21 +2,21 @@
   {
     "id": "erupting-volcano",
     "prompt": "an erupting volcanic mountain",
-    "blocks": 147873,
+    "blocks": 156727,
     "size": [
-      99,
-      92,
-      106
+      125,
+      120,
+      125
     ]
   },
   {
     "id": "kraken-ship",
     "prompt": "a kraken dragging a pirate ship down at sea",
-    "blocks": 64687,
+    "blocks": 53519,
     "size": [
-      120,
-      41,
-      120
+      108,
+      42,
+      92
     ]
   },
   {
