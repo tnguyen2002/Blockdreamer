@@ -70,13 +70,13 @@
     ]
   },
   {
-    "id": "86ab62f03930",
-    "prompt": "A monumental Elizabethan clock tower rising 95 blocks tall beside its parliament building on a grassy Westminster riverbank plot 120 blocks across. The centrepiece is the clock tower: a 14x14 sandstone shaft with brick-red terracotta detailing, recessed arched windows on each face every 8 blocks, corner pilasters of polished andesite, a steep pyramidal spire of dark oak and deepslate with a gilded tip of gold blocks, and a 9x9 clock face of white quartz with blackstone hands and rim on all four sides at height 70. Behind and linked by a low bridge wing stands the palace: a 70-block-long, 15-block-high range of sandstone walls with brick trim, vertical buttresses every 6 blocks, a line of pointed quartz windows between them, and steep dark oak pitched roofs with two slim octagonal turrets. A second smaller tower, 40 blocks tall with its own spire, caps the far end. The Thames runs along one plot edge as a 20-block-wide water strip with a stone brick embankment, iron-bar railings, willow and oak trees along a gravel path, and two moated lamp posts of fence and sea lantern. Vary roofline heights, window widths and tree sizes so nothing repeats on a strict grid.",
-    "blocks": 34228,
+    "id": "erupting-volcano",
+    "prompt": "A huge erupting volcano filling the plot: a lopsided cone of blackstone, basalt and tuff streaked with magma, a crater of glowing lava with a lava fountain and dark smoke plumes of gray and black wool above it, three lava rivers running down the slopes edged with obsidian, and scorched ground, charred dead trees and a small spruce village being swallowed by lava at its foot.",
+    "blocks": 283697,
     "size": [
-      120,
-      104,
-      120
+      124,
+      121,
+      124
     ]
   },
   {
