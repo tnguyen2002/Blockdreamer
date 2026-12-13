@@ -24,5 +24,5 @@ for (const g of gallery) {
   }
 }
 fs.copyFileSync(path.join(__dirname, 'public/gallery.json'), path.join(DIST, 'gallery.json'))
-fs.copyFileSync(path.join(__dirname, 'public/index.html'), path.join(DIST, 'index.html'))
+for (const f of ['index.html', 'config.js']) fs.copyFileSync(path.join(__dirname, 'public', f), path.join(DIST, f))
 console.log(`assets for ${gallery.length} builds -> ${DIST}`)

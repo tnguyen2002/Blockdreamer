@@ -1,0 +1,103 @@
+"""The web demo's live builds: a small public API on Modal in front of the deployed student.
+
+POST /build {"prompt": "..."} streams the same events as the build server's /build/stream (mc/server.py), one
+JSON object per line: start, blocks (set/remove as the model writes), final. It runs the build server's own
+Builder.build_stream on the student that /build uses (checkpoints/xl2_r2_pos on the textcraft-build app), so a
+web build is made exactly like an in-game one. The model's program runs in the dsl sandbox in this CPU container,
+which holds no secrets.
+
+Spending is capped: each visitor gets PER_HOUR builds an hour and everyone together DAILY builds a day (UTC);
+past either, /build answers 429 and the page stays a gallery. Nothing here keeps a GPU warm: the student's
+container scales to zero two minutes after its last build.
+
+    uv run modal deploy web/modal_api.py          # prints the URL; put it in web/public/config.js
+    GET <url>/status                               # {"live": true, "left_today": n}
+"""
+
+import json
+import os
+import time
+from pathlib import Path
+
+import modal
+
+REPO = Path(__file__).resolve().parent.parent
+MODEL = os.environ.get("TEXTCRAFT_WEB_MODEL", "checkpoints/xl2_r2_pos")
+DAILY = int(os.environ.get("TEXTCRAFT_WEB_DAILY", "300"))  # about $10-20 of GPU time at most
+PER_HOUR = int(os.environ.get("TEXTCRAFT_WEB_PER_HOUR", "6"))
+MAX_PROMPT = 400
+
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install("numpy", "fastapi[standard]")
+    .env({"TEXTCRAFT_WEB_MODEL": MODEL, "TEXTCRAFT_WEB_DAILY": str(DAILY), "TEXTCRAFT_WEB_PER_HOUR": str(PER_HOUR)})
+    .add_local_python_source("dsl", "mc", "programs", "render")
+    .add_local_dir(REPO / "dsl", "/root/dsl", ignore=lambda p: p.suffix not in (".json", ".md"))  # tables, specs
+)
+app = modal.App("textcraft-web", image=image)
+limits = modal.Dict.from_name("textcraft-web-limits", create_if_missing=True)
+
+
+def _client(request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "")
+    return fwd.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+
+
+def _take(ip: str) -> str | None:
+    """Count one build against the visitor's hour and the day; the reason it is refused, or None."""
+    day, hour = time.strftime("%Y%m%d", time.gmtime()), time.strftime("%Y%m%d%H", time.gmtime())
+    if limits.get(f"day:{day}", 0) >= DAILY:
+        return "Live building is resting for today: everyone used up today's builds. Try the gallery, or come back tomorrow."
+    if limits.get(f"ip:{ip}:{hour}", 0) >= PER_HOUR:
+        return f"That's {PER_HOUR} builds this hour from you. Give someone else a turn and try again in a bit."
+    limits[f"day:{day}"] = limits.get(f"day:{day}", 0) + 1  # not atomic: a burst can pass the cap by a few
+    limits[f"ip:{ip}:{hour}"] = limits.get(f"ip:{ip}:{hour}", 0) + 1
+    return None
+
+
+@app.function(timeout=10 * 60, scaledown_window=60)
+@modal.concurrent(max_inputs=32)
+@modal.asgi_app()
+def api():
+    from fastapi import FastAPI, Request
+    from fastapi.middleware.cors import CORSMiddleware
+    from fastapi.responses import JSONResponse, StreamingResponse
+
+    from mc.server import STUDENT_SYSTEM, Builder, ModalBackend
+
+    builder = Builder(ModalBackend(MODEL, system=STUDENT_SYSTEM, summon=True), n=1, tries=2, temp=0.7, min_p=0.05,
+                      max_tokens=12288)  # the build server's defaults for /build
+    web = FastAPI()
+    web.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
+
+    @web.get("/status")
+    def status():
+        day = time.strftime("%Y%m%d", time.gmtime())
+        left = max(0, DAILY - limits.get(f"day:{day}", 0))
+        return {"live": left > 0, "left_today": left}
+
+    @web.post("/build")
+    async def build(request: Request):
+        try:
+            prompt = str((await request.json()).get("prompt", "")).strip()
+        except (ValueError, AttributeError):
+            prompt = ""
+        if not 3 <= len(prompt) <= MAX_PROMPT:
+            return JSONResponse({"error": f"Describe a build in 3 to {MAX_PROMPT} characters."}, status_code=400)
+        refused = _take(_client(request))
+        if refused:
+            return JSONResponse({"error": refused}, status_code=429)
+
+        def events():
+            try:
+                for ev in builder.build_stream(prompt, "xlarge"):
+                    ev = {k: v for k, v in ev.items() if k not in ("_build", "rounds", "program", "animation")}
+                    if ev["type"] == "final":
+                        print(f"[web] ok={ev['ok']} {json.dumps(ev.get('info'))} {prompt[:80]!r}", flush=True)
+                    yield json.dumps(ev) + "\n"
+            except Exception as e:  # the stream has started: report it in band
+                yield json.dumps({"type": "final", "ok": False, "error": f"{type(e).__name__}"}) + "\n"
+
+        return StreamingResponse(events(), media_type="application/x-ndjson")
+
+    return web
