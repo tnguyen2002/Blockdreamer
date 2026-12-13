@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>textcraft: type a build, watch it appear</title>
+  <meta name="description" content="A small open model, trained with Halo, that turns a sentence into a Minecraft build. Try it in your browser.">
+  <style>
+    :root { --panel: rgba(12, 14, 18, 0.72); --line: rgba(255, 255, 255, 0.14); --text: #f2f2f2; --muted: #a9b0ba; --accent: #7fd48a; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #9fc9ea; color: var(--text);
+      font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    canvas { display: block; }
+    .panel { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    #intro { top: 16px; left: 16px; max-width: 360px; padding: 14px 16px; }
+    #intro h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; letter-spacing: 0.2px; }
+    #intro p { margin: 0; color: var(--muted); }
+    #intro a { color: var(--text); }
+    #caption { top: 16px; right: 16px; max-width: min(420px, 40vw); padding: 12px 14px; }
+    #caption .label { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    #caption .prompt { font-style: italic; }
+    #caption .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    #bottom { left: 50%; transform: translateX(-50%); bottom: 16px; width: min(920px, calc(100vw - 32px)); padding: 10px; }
+    #ask { display: flex; gap: 8px; }
+    #ask input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.35); color: var(--text); font: inherit; }
+    #ask button { padding: 10px 16px; border-radius: 8px; border: 0; background: var(--accent); color: #0d2410;
+      font: inherit; font-weight: 600; cursor: pointer; }
+    #ask button:disabled { opacity: 0.5; cursor: default; }
+    #status { color: var(--muted); font-size: 12px; min-height: 18px; margin: 6px 2px 8px; }
+    #gallery { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+    #gallery button { flex: 0 0 auto; width: 92px; height: 92px; padding: 0; border-radius: 8px; overflow: hidden;
+      border: 2px solid transparent; background: #24303c; cursor: pointer; }
+    #gallery button.on { border-color: #fff; }
+    #gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @media (max-width: 700px) {
+      #caption { display: none; }
+      #intro { right: 16px; max-width: none; }
+      #gallery button { width: 72px; height: 72px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="intro" class="panel">
+    <h1>textcraft</h1>
+    <p>Type a build and watch a small open model write it, block by block. An 8B model, trained with
+      <a href="https://github.com/whitecircle/halo" target="_blank" rel="noopener">Halo</a>, that writes Minecraft builds as code.</p>
+  </div>
+  <div id="caption" class="panel">
+    <div class="label">Prompt</div>
+    <div class="prompt" id="prompt"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div id="bottom" class="panel">
+    <form id="ask">
+      <input id="text" maxlength="400" autocomplete="off" placeholder="Describe a build: a lighthouse on a rocky island at sunset">
+      <button id="go" type="submit">Build</button>
+    </form>
+    <div id="status"></div>
+    <div id="gallery"></div>
+  </div>
+  <script src="index.js"></script>
+</body>
+</html>

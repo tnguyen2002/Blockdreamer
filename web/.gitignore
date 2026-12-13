@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# made by make_gallery.py (about 1 MB a build); the site copies the ones gallery.json lists
+public/builds/
