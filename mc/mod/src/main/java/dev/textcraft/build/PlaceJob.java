@@ -43,6 +43,8 @@ public class PlaceJob {
     private final List<Op> replaced = new ArrayList<>();
     private final Set<BlockPos> seen = new HashSet<>();
     private int next = 0;
+    /** Changes allowed per tick, so the build is seen going up; it only ever rises, see {@link #pace}. */
+    private int pace = 0;
     /** True while more ops may still arrive (a streamed build); the job is done only once it is closed. */
     private boolean open = false;
     /** Set once this job's build is complete: what /refine needs to change it (null for undo jobs). */
@@ -79,12 +81,22 @@ public class PlaceJob {
         return next;
     }
 
-    /** Apply up to `budget` changes; returns how many it used. */
+    /**
+     * How many changes this tick may make so what is left plays out over about `seconds`, and never fewer than
+     * `min`; with `seconds` 0 or less, no limit. The rate only rises, so a streamed build keeps up with the stream.
+     */
+    public int pace(double seconds, int min) {
+        if (seconds <= 0) return Integer.MAX_VALUE;
+        pace = Math.max(pace, Math.max(min, (int) Math.ceil((ops.size() - next) / (seconds * 20))));
+        return pace;
+    }
+
+    /** Make up to `budget` block changes; returns how many it made. Ops that change nothing don't count. */
     public int step(int budget) {
-        int used = 0;
-        while (used < budget && next < ops.size()) {
+        int used = 0, scanned = 0, scanLimit = budget >= Integer.MAX_VALUE / 16 ? Integer.MAX_VALUE : budget * 16 + 256;
+        while (used < budget && scanned < scanLimit && next < ops.size()) {
             Op op = ops.get(next++);
-            used++;
+            scanned++;
             if (!world.isInBuildLimit(op.pos())) continue;
             BlockState old = world.getBlockState(op.pos());
             BlockEntity oldBe = world.getBlockEntity(op.pos());
@@ -93,6 +105,7 @@ public class PlaceJob {
                 replaced.add(new Op(op.pos(), old, oldBe == null ? null : oldBe.createNbtWithIdentifyingData()));
             }
             if (old == op.state() && op.nbt() == null) continue;
+            used++;
             if (oldBe != null) Clearable.clear(oldBe); // no item drops from replaced containers
             world.setBlockState(op.pos(), op.state(), FLAGS);
             if (op.nbt() != null) {

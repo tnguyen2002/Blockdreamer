@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -19,6 +20,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.glfw.GLFW;
+
 
 /**
  * The client side of /build batch holograms: keeps the candidates the server sends, draws the one being looked at
@@ -82,9 +84,8 @@ public class TextcraftClient implements ClientModInitializer {
                 return () -> {
                     HoloRenderer.Candidate c = candidate(slot);
                     if (c == null) return;
-                    for (long p : removed) c.blocks.remove(BlockPos.fromLong(p));
-                    for (int i = 0; i < n; i++) c.blocks.put(BlockPos.fromLong(set[i]), Block.getStateFromRawId(ids[i]));
-                    c.dirty = true;
+                    for (long p : removed) c.remove(BlockPos.fromLong(p));
+                    for (int i = 0; i < n; i++) c.put(BlockPos.fromLong(set[i]), Block.getStateFromRawId(ids[i]));
                 };
             }
             case HoloNet.STATUS -> {
@@ -96,7 +97,6 @@ public class TextcraftClient implements ClientModInitializer {
                     if (c == null) return;
                     c.status = status;
                     c.note = note;
-                    c.dirty = true; // a finished candidate is rebuilt at once, not on the streaming throttle
                 };
             }
             default -> {
@@ -118,8 +118,12 @@ public class TextcraftClient implements ClientModInitializer {
         while (place.wasPressed()) doPlace = true;
         while (discard.wasPressed()) doDiscard = true;
         if (batch == null || client.player == null) return;
+        for (HoloRenderer.Candidate c : batch.candidates) c.tick(); // blocks join the holograms, lowest first
         int n = batch.candidates.length;
-        if (step != 0) batch.shown = Math.floorMod(batch.shown + step, n);
+        if (step != 0) {
+            batch.shown = Math.floorMod(batch.shown + step, n);
+            batch.candidates[batch.shown].reveal(); // each candidate rises into place as it comes on show
+        }
         if (doDiscard) {
             PacketByteBuf buf = PacketByteBufs.create();
             buf.writeByte(HoloNet.DISCARD);
@@ -132,43 +136,64 @@ public class TextcraftClient implements ClientModInitializer {
         }
     }
 
+    private static final int PANEL = 0xA0000000;
+    private static final int READY = 0xFF7FD48A, WRITING = 0xFFE8C45A, FAILED = 0xFFE07070, SHOWN = 0xFFFFFFFF;
+    private static final int TILE_W = 14, TILE_H = 9, TILE_GAP = 2;
+    /** The panel's size on screen, and how high its bottom edge sits: on the top of the hotbar (22 high). */
+    private static final float PANEL_SCALE = 0.7f;
+    private static final int PANEL_LIFT = 22;
+
+    /**
+     * The batch panel sitting on the hotbar: the prompt, and under it one tile per candidate (green tick ready,
+     * yellow dots still being written, red cross failed; the one on show outlined in white).
+     */
     private static void hud(DrawContext ctx, float tickDelta) {
         HoloRenderer.Batch b = batch;
         MinecraftClient mc = MinecraftClient.getInstance();
         if (b == null || mc.options.hudHidden) return;
-        HoloRenderer.Candidate c = b.candidates[b.shown];
-        int x = ctx.getScaledWindowWidth() / 2, y = 28;
-        String state = switch (c.status) {
-            case HoloNet.DONE -> c.note;
-            case HoloNet.FAILED -> c.note;
-            default -> c.blocks.isEmpty() ? "waiting for the model…" : String.format("writing… %,d blocks so far", c.blocks.size());
-        };
-        Formatting colour = c.status == HoloNet.FAILED ? Formatting.RED : c.status == HoloNet.DONE ? Formatting.AQUA : Formatting.YELLOW;
-        long ready = java.util.Arrays.stream(b.candidates).filter(q -> q.status == HoloNet.DONE).count();
-        ctx.drawCenteredTextWithShadow(mc.textRenderer, Text.literal("Candidate " + (b.shown + 1) + " / " + b.candidates.length)
-                .formatted(Formatting.AQUA, Formatting.BOLD)
-                .append(Text.literal("   " + ready + " of " + b.candidates.length + " ready").formatted(Formatting.GRAY)), x, y, 0xFFFFFF);
-        small(ctx, Text.literal(state).formatted(colour), x, y + 11);
-        String prompt = b.prompt.length() > 90 ? b.prompt.substring(0, 87) + "…" : b.prompt;
-        small(ctx, Text.literal("\"" + prompt + "\"").formatted(Formatting.GRAY, Formatting.ITALIC), x, y + 18);
-        small(ctx, Text.empty()
-                .append(previous.getBoundKeyLocalizedText().copy().formatted(Formatting.WHITE))
-                .append(Text.literal(" / ").formatted(Formatting.DARK_GRAY))
-                .append(next.getBoundKeyLocalizedText().copy().formatted(Formatting.WHITE))
-                .append(Text.literal(" switch   ").formatted(Formatting.GRAY))
-                .append(place.getBoundKeyLocalizedText().copy().formatted(Formatting.WHITE))
-                .append(Text.literal(" place   ").formatted(Formatting.GRAY))
-                .append(discard.getBoundKeyLocalizedText().copy().formatted(Formatting.WHITE))
-                .append(Text.literal(" discard all").formatted(Formatting.GRAY)), x, y + 26);
+        TextRenderer tr = mc.textRenderer;
+        int n = b.candidates.length;
+        // drawn round (0, 0) and then scaled and moved into place, bottom edge just above the hotbar
+        int cx = 0, top = 0;
+
+        String prompt = "\"" + (b.prompt.length() > 70 ? b.prompt.substring(0, 67) + "…" : b.prompt) + "\"";
+        float promptScale = 0.7f;
+        int tilesW = n * TILE_W + (n - 1) * TILE_GAP;
+        int width = Math.max(tilesW, Math.round(tr.getWidth(prompt) * promptScale)) + 10;
+        int promptY = top + 4, tilesY = promptY + 9, bottom = tilesY + TILE_H + 3;
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(ctx.getScaledWindowWidth() / 2f, ctx.getScaledWindowHeight() - PANEL_LIFT - bottom * PANEL_SCALE, 0);
+        ctx.getMatrices().scale(PANEL_SCALE, PANEL_SCALE, 1f);
+        ctx.fill(cx - width / 2, top, cx + width / 2, bottom, PANEL);
+
+        scaledCentered(ctx, tr, Text.literal(prompt).formatted(Formatting.ITALIC), cx, promptY, promptScale, 0xFFD8D8D8);
+
+        long tick = System.currentTimeMillis() / 400;
+        int x = cx - tilesW / 2;
+        for (int i = 0; i < n; i++, x += TILE_W + TILE_GAP) {
+            HoloRenderer.Candidate c = b.candidates[i];
+            int colour = c.status == HoloNet.DONE ? READY : c.status == HoloNet.FAILED ? FAILED : WRITING;
+            String mark = c.status == HoloNet.DONE ? "✔" : c.status == HoloNet.FAILED ? "✘" : ".".repeat((int) (tick % 3) + 1);
+            boolean shown = i == b.shown;
+            if (shown) ctx.fill(x, tilesY, x + TILE_W, tilesY + TILE_H, 0x40FFFFFF);
+            ctx.drawBorder(x, tilesY, TILE_W, TILE_H, shown ? SHOWN : colour);
+            if (shown) ctx.drawBorder(x - 1, tilesY - 1, TILE_W + 2, TILE_H + 2, SHOWN);
+            String label = (i + 1) + " " + mark;
+            ctx.getMatrices().push();
+            ctx.getMatrices().translate(x + TILE_W / 2f, tilesY + 2.2f, 0);
+            ctx.getMatrices().scale(0.6f, 0.6f, 1f);
+            ctx.drawCenteredTextWithShadow(tr, label, 0, 0, shown ? SHOWN : colour);
+            ctx.getMatrices().pop();
+        }
+
+        ctx.getMatrices().pop();
     }
 
-    /** The smaller lines under the title (status, prompt, keys): 60% of the normal text size, centred on x. */
-    private static void small(DrawContext ctx, Text text, int x, int y) {
-        float s = 0.6f;
+    private static void scaledCentered(DrawContext ctx, TextRenderer tr, Text text, int x, int y, float s, int colour) {
         ctx.getMatrices().push();
         ctx.getMatrices().translate(x, y, 0);
         ctx.getMatrices().scale(s, s, 1f);
-        ctx.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, text, 0, 0, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(tr, text, 0, 0, colour);
         ctx.getMatrices().pop();
     }
 }

@@ -406,11 +406,12 @@ public class TextcraftBuild implements ModInitializer {
         final boolean animate_ = animate;
         // a batch is shown as holograms when the player's client has the mod to draw them
         final boolean holo = count > 1 && ServerPlayNetworking.canSend(player, HoloNet.HOLO);
-        if (discardHolos(player.getUuid(), true))
+        // a new batch replaces the earlier candidates without a word: the panel at the top shows the new ones
+        if (discardHolos(player.getUuid(), true) && !holo)
             src.sendFeedback(() -> Text.literal("The earlier candidates were discarded.").formatted(Formatting.GRAY), false);
-        src.sendFeedback(() -> Text.literal("Generating " + (count > 1
-                        ? count + (animate_ ? " animated " : " ") + size + (holo ? " candidates as holograms" : " builds side by side")
-                        : (animate_ ? "an animated " : "a ") + size + " build")
+        src.sendFeedback(() -> Text.literal((holo ? "Building " + count + " candidates" : "Generating " + (count > 1
+                        ? count + (animate_ ? " animated " : " ") + size + " builds side by side"
+                        : (animate_ ? "an animated " : "a ") + size + " build"))
                         + (model_.isEmpty() ? "" : " with the " + model_ + " model")
                         + (improve ? ", improving the prompt first" : "")
                         + (refs ? ", with reference pictures from the web" : "") + ": ").formatted(Formatting.GRAY)
@@ -573,8 +574,8 @@ public class TextcraftBuild implements ModInitializer {
                     + Math.round(ev.get("seconds").getAsDouble()) + "s, building…").formatted(Formatting.GREEN)); }
             case "prompt" -> { if (r.slot == 0) tell(server.getPlayerManager().getPlayer(r.id), Text.literal("Improved prompt: ")
                     .formatted(Formatting.GRAY).append(Text.literal(ev.get("prompt").getAsString()).formatted(Formatting.WHITE))); }
-            case "note" -> tell(server.getPlayerManager().getPlayer(r.id),
-                    Text.literal("textcraft: " + tag(r) + ev.get("text").getAsString()).formatted(Formatting.GRAY));
+            case "note" -> { if (!r.holo) tell(server.getPlayerManager().getPlayer(r.id),
+                    Text.literal("textcraft: " + tag(r) + ev.get("text").getAsString()).formatted(Formatting.GRAY)); }
             case "references" -> { if (r.slot == 0) tellReferences(server.getPlayerManager().getPlayer(r.id), ev.getAsJsonArray("items")); }
             case "blocks" -> applyDiff(r, ev);
             case "final" -> {
@@ -660,8 +661,8 @@ public class TextcraftBuild implements ModInitializer {
         if (pending.get(r.key) != r) return;
         Throwable cause = err.getCause() != null ? err.getCause() : err;
         pending.remove(r.key);
-        if (r.holo) holoStatus(server.getPlayerManager().getPlayer(r.id), r, HoloNet.FAILED, "build server unreachable");
-        tell(server.getPlayerManager().getPlayer(r.id), Text.literal("Build server unreachable at " + config.serverUrl
+        if (r.holo) holoFailed(server, r, "build server unreachable");
+        if (!r.holo || r.slot == 0) tell(server.getPlayerManager().getPlayer(r.id), Text.literal("Build server unreachable at " + config.serverUrl
                 + " (" + cause.getClass().getSimpleName() + "). Is `uv run python -m mc.server` running?").formatted(Formatting.RED));
     }
 
@@ -669,10 +670,13 @@ public class TextcraftBuild implements ModInitializer {
     private static void fail(MinecraftServer server, Request r, String err) {
         pending.remove(r.key);
         r.cancelled = true;
-        if (r.holo) holoStatus(server.getPlayerManager().getPlayer(r.id), r, HoloNet.FAILED, "failed: " + err);
         if (r.job != null) {
             jobs.remove(r.job);
             jobs.add(r.job.undoJob());
+        }
+        if (r.holo) {
+            holoFailed(server, r, err);
+            return;
         }
         tell(server.getPlayerManager().getPlayer(r.id),
                 Text.literal(tag(r) + "Generation failed: " + err + ". Try again or rephrase.").formatted(Formatting.RED));
@@ -859,8 +863,8 @@ public class TextcraftBuild implements ModInitializer {
                 .append(Text.literal(resp.get("improved_prompt").getAsString()).formatted(Formatting.WHITE)));
         if (!resp.has("ok") || !resp.get("ok").getAsBoolean()) {
             String err = resp.has("error") ? resp.get("error").getAsString() : "unknown error";
-            tell(player, Text.literal(tag(r) + "Generation failed: " + err + ". Try again or rephrase.").formatted(Formatting.RED));
-            if (r.holo) holoStatus(player, r, HoloNet.FAILED, "failed: " + err);
+            if (r.holo) holoFailed(player.getServer(), r, err);
+            else tell(player, Text.literal(tag(r) + "Generation failed: " + err + ". Try again or rephrase.").formatted(Formatting.RED));
             return;
         }
         JsonArray pal = resp.getAsJsonArray("palette");
@@ -874,8 +878,8 @@ public class TextcraftBuild implements ModInitializer {
         JsonArray blocks = resp.getAsJsonArray("blocks");
         int n = blocks.size();
         if (n == 0) {
-            tell(player, Text.literal(tag(r) + "The model returned an empty build.").formatted(Formatting.RED));
-            if (r.holo) holoStatus(player, r, HoloNet.FAILED, "empty build");
+            if (r.holo) holoFailed(player.getServer(), r, "empty build");
+            else tell(player, Text.literal(tag(r) + "The model returned an empty build.").formatted(Formatting.RED));
             return;
         }
         int[][] rel = new int[n][4];
@@ -1054,10 +1058,24 @@ public class TextcraftBuild implements ModInitializer {
         if (reply.has("entities") && !reply.getAsJsonArray("entities").isEmpty())
             note.append(", ").append(reply.getAsJsonArray("entities").size()).append(" figures");
         holoStatus(pl, r, HoloNet.DONE, note.toString());
+        holoSummary(pl, r);
+    }
+
+    /** A hologram candidate failed: its tile turns red, and the batch's one closing line may be due. */
+    private static void holoFailed(MinecraftServer server, Request r, String err) {
+        ServerPlayerEntity pl = server.getPlayerManager().getPlayer(r.id);
+        holoStatus(pl, r, HoloNet.FAILED, err);
+        holoSummary(pl, r);
+    }
+
+    /** Once no candidate of the player's batch is still being written, one chat line says how it went. */
+    private static void holoSummary(ServerPlayerEntity pl, Request r) {
         List<Request> cands = holos.get(r.id);
-        if (cands != null && cands.stream().allMatch(q -> q.status != HoloNet.WRITING))
-            tell(pl, Text.literal("All candidates are ready: ←/→ to switch, Enter to place one (or /build pick <n>), "
-                    + "Backspace to discard them (or /build discard).").formatted(Formatting.AQUA));
+        if (cands == null || !cands.contains(r) || cands.stream().anyMatch(q -> q.status == HoloNet.WRITING)) return;
+        long ready = cands.stream().filter(q -> q.status == HoloNet.DONE).count();
+        if (ready == 0) tell(pl, Text.literal("All " + cands.size() + " candidates failed. Try again or rephrase.").formatted(Formatting.RED));
+        else tell(pl, Text.literal(ready == cands.size() ? "All " + ready + " candidates ready."
+                : ready + " of " + cands.size() + " candidates ready.").formatted(Formatting.AQUA));
     }
 
     /** Place hologram candidate `slot` as a real build (a job of its own for /build undo) and drop the others. */
@@ -1172,7 +1190,7 @@ public class TextcraftBuild implements ModInitializer {
         long now = System.currentTimeMillis();
         Set<UUID> told = new HashSet<>();
         for (Request r : pending.values()) { // progress notes while the model works
-            if (now - r.lastNotice < 30_000) continue;
+            if (r.holo || now - r.lastNotice < 30_000) continue; // a batch's tiles show its progress
             r.lastNotice = now;
             if (!told.add(r.id)) continue; // one note per player, not one per build of a batch
             long secs = (now - r.startMs) / 1000;
@@ -1190,7 +1208,7 @@ public class TextcraftBuild implements ModInitializer {
         Iterator<PlaceJob> it = jobs.iterator();
         while (it.hasNext() && budget > 0) {
             PlaceJob job = it.next();
-            budget -= job.step(budget);
+            budget -= job.step(Math.min(budget, job.pace(config.buildSeconds, 24))); // seen going up, bottom first
             if (job.done()) {
                 it.remove();
                 ServerPlayerEntity pl = server.getPlayerManager().getPlayer(job.player);

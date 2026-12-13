@@ -27,6 +27,9 @@ public class BuildConfig {
     public boolean redstoneUpdates = true;
     /** Block changes per server tick; lower it if big builds lag the server. */
     public int blocksPerTick = 4000;
+    /** About how many seconds a build takes to go up block by block, bottom first, once its blocks are known
+     *  (0: all at once). Small builds go up at no less than 24 blocks a tick. */
+    public double buildSeconds = 3;
     /** Seconds to wait for the server in non-streaming mode. A cold start on Modal takes about 4 minutes. */
     public int timeoutSeconds = 420;
     /** How many builds per player /build undo can take back. */

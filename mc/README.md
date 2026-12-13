@@ -118,7 +118,7 @@ the build server running:
 
 - **Batch holograms**: `/build batch <count> ...` writes `count` candidates of the request at once (the
   streams run side by side). With the mod also on your client (singleplayer, or the mod installed client-side),
-  nothing is placed yet: the candidate you are looking at is drawn as a see-through ghost build (true block colours, like a schematic preview) where
+  nothing is placed yet: the candidate you are looking at is drawn as a see-through ghost build (a see-through hologram with faint block outlines while the model writes it, going up block by block, lowest first; once done it is drawn solid and lit, exactly as it will look when placed, inside a thin box) where
   the build would stand, growing as its program streams in, and the top of the screen says which candidate it
   is, how far along it is and which keys do what. ← / → switch candidate, Enter places the one shown (terrain
   cleared, figures spawned, a build of its own for `/build undo` and `/refine`), Backspace discards them all;
@@ -222,6 +222,7 @@ clients don't need it). The server then calls the build server, so `serverUrl` m
 | `clearArea` | `true` | clear existing blocks in the build's bounding box |
 | `redstoneUpdates` | `true` | after a build is placed, connect its redstone dust and power its circuits (`false`: leave redstone exactly as placed, inert) |
 | `blocksPerTick` | `4000` | lower it if large builds make the game stutter |
+| `buildSeconds` | `3` | about how long a build takes to go up block by block, bottom first (`0`: all at once) |
 | `timeoutSeconds` | `420` | how long to wait for the server when `stream` is false (cold starts take ~3–4 min) |
 | `undoDepth` | `5` | builds per player that `/build undo` can take back |
 
