@@ -1,12 +1,22 @@
 [
   {
     "id": "erupting-volcano",
-    "prompt": "A huge erupting volcano filling the plot: a lopsided cone of blackstone, basalt and tuff streaked with magma, a crater of glowing lava with a lava fountain and dark smoke plumes of gray and black wool above it, three lava rivers running down the slopes edged with obsidian, and scorched ground, charred dead trees and a small spruce village being swallowed by lava at its foot.",
-    "blocks": 283697,
+    "prompt": "an erupting volcano",
+    "blocks": 95124,
     "size": [
-      124,
-      121,
-      124
+      91,
+      72,
+      93
+    ]
+  },
+  {
+    "id": "kraken-ship",
+    "prompt": "a kraken attacking a pirate ship",
+    "blocks": 27807,
+    "size": [
+      101,
+      35,
+      84
     ]
   },
   {
@@ -20,56 +30,6 @@
     ]
   },
   {
-    "id": "cyberpunk-city",
-    "prompt": "A cyberpunk city at night: neon-lit skyscrapers of black glass, glowing pink and cyan signs, elevated highways weaving between towers, and crowded streets below.",
-    "blocks": 69750,
-    "size": [
-      120,
-      50,
-      120
-    ]
-  },
-  {
-    "id": "kraken-ship",
-    "prompt": "A giant kraken rising from the sea and dragging a pirate ship under the waves, its tentacles wrapped around the masts and splintering the hull.",
-    "blocks": 76516,
-    "size": [
-      108,
-      28,
-      108
-    ]
-  },
-  {
-    "id": "castle-siege",
-    "prompt": "A medieval stone castle under siege on a hill, with siege towers and trebuchets outside the walls, burning tents and an army camped in the field.",
-    "blocks": 74701,
-    "size": [
-      101,
-      52,
-      112
-    ]
-  },
-  {
-    "id": "cherry-temple",
-    "prompt": "A Japanese temple complex on a hill: a red five-storey pagoda, a wooden main hall with curved tiled roofs, red torii gates over a stone stairway, a koi pond with a bridge, and pink cherry blossom trees all around.",
-    "blocks": 65757,
-    "size": [
-      111,
-      59,
-      111
-    ]
-  },
-  {
-    "id": "giant-robot",
-    "prompt": "A giant robot standing in a ruined city, arms raised, built of iron and steel plates with glowing eyes and a reactor core in its chest, broken buildings and rubble around its feet.",
-    "blocks": 26513,
-    "size": [
-      101,
-      80,
-      101
-    ]
-  },
-  {
     "id": "sky-islands",
     "prompt": "Floating sky islands linked by rope bridges, with waterfalls pouring off their edges, little cottages and windmills on top, and roots hanging underneath.",
     "blocks": 30441,
@@ -77,26 +37,6 @@
       74,
       34,
       81
-    ]
-  },
-  {
-    "id": "amusement-park",
-    "prompt": "A colourful amusement park with a big ferris wheel, a looping roller coaster, a carousel, a striped circus tent and food stalls along winding paths.",
-    "blocks": 14550,
-    "size": [
-      93,
-      49,
-      93
-    ]
-  },
-  {
-    "id": "wizard-tower",
-    "prompt": "A tall crooked wizard's tower of stone with a purple spiral roof, glowing windows, floating crystals around its top, and a small herb garden and pond at its base.",
-    "blocks": 7646,
-    "size": [
-      46,
-      102,
-      49
     ]
   }
 ]

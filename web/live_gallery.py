@@ -13,11 +13,8 @@ from mc.server import STUDENT_SYSTEM, Builder, ModalBackend
 
 OUT = Path(sys.argv[1])  # e.g. /tmp/gallery: render them with render.client.render_builds, pick the best
 PROMPTS = {
- "cherry-temple": "A Japanese temple complex on a hill: a red five-storey pagoda, a wooden main hall with curved tiled roofs, red torii gates over a stone stairway, a koi pond with a bridge, and pink cherry blossom trees all around.",
- "giant-robot": "A giant robot standing in a ruined city, arms raised, built of iron and steel plates with glowing eyes and a reactor core in its chest, broken buildings and rubble around its feet.",
- "amusement-park": "A colourful amusement park with a big ferris wheel, a looping roller coaster, a carousel, a striped circus tent and food stalls along winding paths.",
- "wizard-tower": "A tall crooked wizard's tower of stone with a purple spiral roof, glowing windows, floating crystals around its top, and a small herb garden and pond at its base.",
- "viking-village": "A Viking village on a fjord shore: longhouses with turf roofs, a great hall, a wooden palisade, longships pulled up on the beach, and snowy mountains behind.",
+ "erupting-volcano": "an erupting volcano",
+ "kraken-ship": "a kraken attacking a pirate ship",
 }
 OUT.mkdir(parents=True, exist_ok=True)
 builder = Builder(ModalBackend("checkpoints/xl2_r2_pos", system=STUDENT_SYSTEM, summon=True), n=1, tries=2,
