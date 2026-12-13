@@ -60,10 +60,84 @@ window.addEventListener('resize', () => {
   viewer.camera.updateProjectionMatrix()
 })
 
+
+// ---- the hologram look -------------------------------------------------------------------------------------
+// While a build goes up it is drawn as the mod draws it in game: see-through, with faint outlines, inside a
+// thin box. Once it is complete it fades to solid. The build starts at GROUND_Y, a section boundary, so every
+// section mesh at or above it holds build blocks only and the grass below keeps the normal look.
+
+const HOLO_OPACITY = 0.55
+const EDGE_OPACITY = 0.22
+const holo = { on: false, fade: 1 } // fade: 1 is the full hologram look, 0 solid
+const holoMat = new THREE.MeshLambertMaterial({
+  vertexColors: true, transparent: true, opacity: HOLO_OPACITY, depthWrite: false, alphaTest: 0.1
+})
+const edgeMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: EDGE_OPACITY, depthWrite: false })
+const edges = new Map() // section key -> { mesh, lines }
+const boxMat = new THREE.LineBasicMaterial({ color: 0x9fe6ff, transparent: true, opacity: 0.7 })
+const box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), boxMat)
+box.visible = false
+viewer.scene.add(box)
+
+/** Give the build's section meshes the hologram or the solid look, as `holo` says. Runs every frame. */
+function dressSections () {
+  const solid = viewer.world.material
+  holoMat.map = solid.map
+  const live = holo.on || holo.fade > 0
+  holoMat.opacity = HOLO_OPACITY + (1 - HOLO_OPACITY) * (1 - holo.fade)
+  edgeMat.opacity = EDGE_OPACITY * holo.fade
+  boxMat.opacity = 0.7 * holo.fade
+  box.visible = live && box.userData.set === true
+  for (const [key, mesh] of Object.entries(viewer.world.sectionMeshs)) {
+    if (+key.split(',')[1] < GROUND_Y) continue
+    const e = edges.get(key)
+    if (e && e.mesh !== mesh) { e.lines.geometry.dispose(); edges.delete(key) } // the section was meshed again
+    if (live) {
+      mesh.material = holoMat
+      if (!edges.has(key)) {
+        const lines = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 1), edgeMat)
+        mesh.add(lines)
+        edges.set(key, { mesh, lines })
+      }
+    } else {
+      mesh.material = solid
+      if (edges.has(key)) { const { lines } = edges.get(key); mesh.remove(lines); lines.geometry.dispose(); edges.delete(key) }
+    }
+  }
+  for (const [key, e] of edges) if (!viewer.world.sectionMeshs[key]) { e.lines.geometry.dispose(); edges.delete(key) }
+}
+
+/** The thin box around the build (build coordinates, inclusive). */
+function holoBox (min, max) {
+  const size = [0, 1, 2].map(k => max[k] - min[k] + 1)
+  box.scale.set(size[0], size[1], size[2])
+  box.position.set(min[0] - stage.cx + size[0] / 2, GROUND_Y + min[1] + size[1] / 2, min[2] - stage.cz + size[2] / 2)
+  box.userData.set = true
+}
+
+function holoStart () {
+  holo.on = true
+  holo.fade = 1
+  box.userData.set = false
+}
+
+/** Fade from the hologram to the solid build over `ms`. */
+function holoEnd (token, ms = 700) {
+  holo.on = false
+  const t0 = performance.now()
+  const step = now => {
+    if (token !== showing) return
+    holo.fade = Math.max(0, 1 - (now - t0) / ms)
+    if (holo.fade > 0) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
 ;(function frame () {
   requestAnimationFrame(frame)
   controls.update()
   viewer.update()
+  dressSections()
   renderer.render(viewer.scene, viewer.camera)
 })()
 
@@ -77,6 +151,7 @@ async function setStage (min, max) {
   const cx = Math.floor((min[0] + max[0]) / 2)
   const cz = Math.floor((min[2] + max[2]) / 2)
   viewer.setVersion(VERSION) // clears the world; the workers need the version again after a reset
+  box.userData.set = false
   const world = new World(newChunk)
   for (let x = min[0] - MARGIN; x <= max[0] + MARGIN; x++) {
     for (let z = min[2] - MARGIN; z <= max[2] + MARGIN; z++) {
@@ -154,8 +229,10 @@ async function show (build, meta, token) {
   await setStage(min, max)
   if (token !== showing) return
   caption(build.prompt, meta)
+  holoStart()
+  holoBox(min, max)
   const seconds = Math.min(7, Math.max(2.5, blocks.length / 2500))
-  await placeOver(blocks, seconds, token)
+  if (await placeOver(blocks, seconds, token)) setTimeout(() => holoEnd(token), 400) // the last sections mesh first
 }
 
 // ---- the gallery -------------------------------------------------------------------------------------------
@@ -261,6 +338,7 @@ async function live (prompt) {
       const p = [x, y, z]
       for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]) }
     }
+    if (lo[0] <= hi[0]) holoBox(lo, hi)
     queue.sort((a, b) => a[1] - b[1])
     if (!pumping && queue.length) { pumping = true; requestAnimationFrame(pump) }
   }
@@ -282,6 +360,7 @@ async function live (prompt) {
         if (ev.type === 'start') {
           const g = (ev.grid || 128) - 1
           await setStage([0, 0, 0], [g, 40, g])
+          holoStart()
           say('The model is writing its build…')
           warming = setTimeout(() => { // no blocks yet: the GPU is starting
             if (!started) say('Waking the model up: after a quiet spell the first build takes about a minute…')
@@ -295,6 +374,12 @@ async function live (prompt) {
           const secs = Math.round((performance.now() - t0) / 1000)
           if (ev.ok) {
             if (lo[0] <= hi[0]) frame(lo, hi) // the plot is 128 wide: look at what was built
+            const settle = () => { // solid once every queued block is in
+              if (token !== showing) return
+              if (queue.length) return requestAnimationFrame(settle)
+              setTimeout(() => holoEnd(token), 400)
+            }
+            settle()
             const n = ev.info && ev.info.blocks
             say(`Done: ${n ? n.toLocaleString() + ' blocks' : 'built'} in ${secs} s. Drag to look around.`)
           } else {
