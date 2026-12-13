@@ -69,11 +69,11 @@ import java.util.stream.Stream;
  * in front of the player, facing them. By default blocks appear while the model is still writing the program
  * (/build/stream). /build undo takes back the last build, or stops and takes back one in progress.
  * /build batch <count> ...: the same request built `count` times at once, so several of the model's completions
- * can be compared. With the mod on the player's client too (singleplayer), the candidates are not placed: each is
- * shown as a hologram where the build would stand, one at a time; ←/→ switch between them, Enter places the one
- * shown (/build pick <n> does the same) and Backspace discards them all (/build discard). Without the mod on the
- * client they are placed side by side in a row, left to right, each a build of its own for /build undo. A prompt
- * rewrite is made once and shared by all of them.
+ * can be compared. With the mod on the player's client too (singleplayer), builds are not placed straight away,
+ * a single /build included: each is shown as a hologram where the build would stand, one at a time; ←/→ switch
+ * between them, Enter places the one shown (/build pick <n> does the same) and Backspace discards them all
+ * (/build discard). Without the mod on the client they are placed as they are written, a batch side by side in a
+ * row, left to right, each a build of its own for /build undo. A prompt rewrite is made once and shared by all.
  * /refine [teacher] <description>: asks for a change to the player's last build. The model is given the program
  * behind it and writes code that runs after it; only the blocks that change are placed, as a step of its own
  * for /build undo. It can be used again and again on the same build.
@@ -127,11 +127,12 @@ public class TextcraftBuild implements ModInitializer {
         final Map<String, BlockState> states = new HashMap<>();
         int[] box; // cleared region so far: minX, maxX, minY, maxY, minZ, maxZ (world coordinates)
         int unknown;
-        // a hologram candidate of /build batch: its blocks are only collected (and sent to the player's client)
+        // a hologram candidate (of /build batch, or a single /build): its blocks are only collected (and sent to the player's client)
         // until the player picks it; `reply` keeps the final event for placing it then
         boolean holo;
         JsonObject reply;
         byte status = HoloNet.WRITING;
+        String error; // why a hologram candidate failed
 
         Request(UUID id, String prompt, String size, String model, ServerWorld world, BlockPos pos, Direction facing,
                 Built base, int slot, int of) {
@@ -404,12 +405,12 @@ public class TextcraftBuild implements ModInitializer {
         }
         final String prompt_ = prompt, model_ = model;
         final boolean animate_ = animate;
-        // a batch is shown as holograms when the player's client has the mod to draw them
-        final boolean holo = count > 1 && ServerPlayNetworking.canSend(player, HoloNet.HOLO);
+        // builds, a single one too, are shown as holograms when the player's client has the mod to draw them
+        final boolean holo = ServerPlayNetworking.canSend(player, HoloNet.HOLO);
         // a new batch replaces the earlier candidates without a word: the panel at the top shows the new ones
         if (discardHolos(player.getUuid(), true) && !holo)
             src.sendFeedback(() -> Text.literal("The earlier candidates were discarded.").formatted(Formatting.GRAY), false);
-        src.sendFeedback(() -> Text.literal((holo ? "Building " + count + " candidates" : "Generating " + (count > 1
+        src.sendFeedback(() -> Text.literal((holo ? (count > 1 ? "Building " + count + " candidates" : "Building") : "Generating " + (count > 1
                         ? count + (animate_ ? " animated " : " ") + size + " builds side by side"
                         : (animate_ ? "an animated " : "a ") + size + " build"))
                         + (model_.isEmpty() ? "" : " with the " + model_ + " model")
@@ -574,7 +575,7 @@ public class TextcraftBuild implements ModInitializer {
                     + Math.round(ev.get("seconds").getAsDouble()) + "s, building…").formatted(Formatting.GREEN)); }
             case "prompt" -> { if (r.slot == 0) tell(server.getPlayerManager().getPlayer(r.id), Text.literal("Improved prompt: ")
                     .formatted(Formatting.GRAY).append(Text.literal(ev.get("prompt").getAsString()).formatted(Formatting.WHITE))); }
-            case "note" -> { if (!r.holo) tell(server.getPlayerManager().getPlayer(r.id),
+            case "note" -> { if (!r.holo || r.of == 1) tell(server.getPlayerManager().getPlayer(r.id),
                     Text.literal("textcraft: " + tag(r) + ev.get("text").getAsString()).formatted(Formatting.GRAY)); }
             case "references" -> { if (r.slot == 0) tellReferences(server.getPlayerManager().getPlayer(r.id), ev.getAsJsonArray("items")); }
             case "blocks" -> applyDiff(r, ev);
@@ -1064,6 +1065,7 @@ public class TextcraftBuild implements ModInitializer {
     /** A hologram candidate failed: its tile turns red, and the batch's one closing line may be due. */
     private static void holoFailed(MinecraftServer server, Request r, String err) {
         ServerPlayerEntity pl = server.getPlayerManager().getPlayer(r.id);
+        r.error = err;
         holoStatus(pl, r, HoloNet.FAILED, err);
         holoSummary(pl, r);
     }
@@ -1073,6 +1075,12 @@ public class TextcraftBuild implements ModInitializer {
         List<Request> cands = holos.get(r.id);
         if (cands == null || !cands.contains(r) || cands.stream().anyMatch(q -> q.status == HoloNet.WRITING)) return;
         long ready = cands.stream().filter(q -> q.status == HoloNet.DONE).count();
+        if (cands.size() == 1) { // a single /build: one line, as for a build placed straight away
+            String err = cands.get(0).status == HoloNet.FAILED ? cands.get(0).error : null;
+            tell(pl, ready == 1 ? Text.literal("Build ready.").formatted(Formatting.AQUA)
+                    : Text.literal("Generation failed" + (err == null ? "" : ": " + err) + ". Try again or rephrase.").formatted(Formatting.RED));
+            return;
+        }
         if (ready == 0) tell(pl, Text.literal("All " + cands.size() + " candidates failed. Try again or rephrase.").formatted(Formatting.RED));
         else tell(pl, Text.literal(ready == cands.size() ? "All " + ready + " candidates ready."
                 : ready + " of " + cands.size() + " candidates ready.").formatted(Formatting.AQUA));
@@ -1117,7 +1125,7 @@ public class TextcraftBuild implements ModInitializer {
             job.built = new Built(r.prompt, r.size, r.model, r.reply.get("program").getAsString(), r.ox, r.oy, r.oz,
                     r.facing, r.desired, r.box);
         jobs.add(job);
-        tell(pl, Text.literal("Placing candidate " + (slot + 1) + "/" + cands.size() + ": ").formatted(Formatting.GRAY)
+        tell(pl, Text.literal(cands.size() == 1 ? "Placing the build: " : "Placing candidate " + (slot + 1) + "/" + cands.size() + ": ").formatted(Formatting.GRAY)
                 .append(summary(r.reply.has("info") ? r.reply.getAsJsonObject("info") : new JsonObject(), r.desired.size(), false)));
         if (r.unknown > 0) tell(pl, Text.literal(r.unknown + " unknown block type(s) skipped.").formatted(Formatting.YELLOW));
         return 1;
