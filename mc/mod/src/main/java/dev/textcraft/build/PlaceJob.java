@@ -45,6 +45,8 @@ public class PlaceJob {
     private int next = 0;
     /** Changes allowed per tick, so the build is seen going up; it only ever rises, see {@link #pace}. */
     private int pace = 0;
+    /** Placed all in one tick, not seen going up (a single /build whose hologram already went up). */
+    public boolean instant = false;
     /** True while more ops may still arrive (a streamed build); the job is done only once it is closed. */
     private boolean open = false;
     /** Set once this job's build is complete: what /refine needs to change it (null for undo jobs). */

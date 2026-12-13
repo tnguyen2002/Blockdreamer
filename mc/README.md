@@ -127,8 +127,8 @@ the build server running:
   be rebound under Options → Controls → Textcraft. Holograms leave out water and blocks without a block model
   (chests, signs, beds' block entities) and show no figures; those appear once a candidate is placed. Without
   the mod on the client, the candidates are placed side by side in a row instead, as before.
-  A single `/build` goes up as a hologram the same way while it is written, and is placed as soon as it is done
-  (/build undo stops it before then, or takes it back after). Without the mod on the client it is placed as it is written.
+  A single `/build` goes up as a hologram the same way while it is written, and as soon as it is done the real build
+  appears in its place, all at once (/build undo stops it before then, or takes it back after). Without the mod on the client it is placed as it is written.
 - Size: every build is `xlarge` (up to 128 blocks on every axis), the only size the student is trained on, so
   the command takes no size. The program runs on a 128×128×128 grid and the request says so.
 - Reference pictures: `refs` (or `teacher refs`; also with `batch`; only Claude is shown

@@ -1123,6 +1123,7 @@ public class TextcraftBuild implements ModInitializer {
         build.sort((a, b) -> Integer.compare(a.pos().getY(), b.pos().getY())); // bottom up
         ops.addAll(build);
         PlaceJob job = new PlaceJob(r.world, r.id, r.label, ops, true);
+        job.instant = cands.size() == 1; // a single /build already went up as a hologram: now it just appears
         r.job = job;
         animate(server, pl, r, job, r.reply);
         spawnEntities(pl, r, job, r.reply);
@@ -1221,7 +1222,8 @@ public class TextcraftBuild implements ModInitializer {
         Iterator<PlaceJob> it = jobs.iterator();
         while (it.hasNext() && budget > 0) {
             PlaceJob job = it.next();
-            budget -= job.step(Math.min(budget, job.pace(config.buildSeconds, 24))); // seen going up, bottom first
+            if (job.instant) budget -= Math.min(budget, job.step(Integer.MAX_VALUE)); // appears at once
+            else budget -= job.step(Math.min(budget, job.pace(config.buildSeconds, 24))); // seen going up, bottom first
             if (job.done()) {
                 it.remove();
                 ServerPlayerEntity pl = server.getPlayerManager().getPlayer(job.player);
