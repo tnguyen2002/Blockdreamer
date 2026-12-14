@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** config/textcraft-build.json, written with defaults on first start. */
+/** config/imaginari.json (read from the old config/textcraft-build.json if only that exists), written with defaults on first start. */
 public class BuildConfig {
     /** The build server: by default the public one behind the website (web/modal_api.py in the textcraft repo),
      *  which needs no keys; "http://127.0.0.1:8765" for your own (mc/server.py). */
@@ -17,8 +17,8 @@ public class BuildConfig {
      *  centred on its real footprint). */
     public boolean stream = true;
     /** Start the model's GPU when you join a world, so the first /build streams almost at once. Costs a cold
-     *  start (~$0.10-0.20 on Modal) each time you join, plus idle GPU time until you build. */
-    public boolean prewarmOnJoin = true;
+     *  start (~$0.10-0.20 on Modal) each time you join, plus idle GPU time until you build, so it is off by default. */
+    public boolean prewarmOnJoin = false;
     /** Empty blocks between the player and the near side of the build. */
     public int gap = 3;
     /** Clear existing blocks (terrain, trees) inside the build's bounding box, so rooms are not full of dirt. */
@@ -39,11 +39,14 @@ public class BuildConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static BuildConfig load() {
-        Path path = FabricLoader.getInstance().getConfigDir().resolve("textcraft-build.json");
+        Path dir = FabricLoader.getInstance().getConfigDir();
+        Path path = dir.resolve("imaginari.json");
+        Path old = dir.resolve("textcraft-build.json");
         BuildConfig cfg = new BuildConfig();
         try {
-            if (Files.exists(path)) {
-                BuildConfig read = GSON.fromJson(Files.readString(path), BuildConfig.class);
+            Path from = Files.exists(path) ? path : Files.exists(old) ? old : null;
+            if (from != null) {
+                BuildConfig read = GSON.fromJson(Files.readString(from), BuildConfig.class);
                 if (read != null) cfg = read;
             }
             Files.writeString(path, GSON.toJson(cfg)); // add any new fields with their defaults

@@ -47,6 +47,7 @@ data/eval/sft_v3*.jsonl
 
 # built mod jar (mc/mod: ./gradlew build)
 mc/mod/textcraft-build-*.jar
+mc/mod/imaginari-*.jar
 
 # sampling logs (they carry local paths)
 training/logs/*_sample.log

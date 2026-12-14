@@ -18,8 +18,8 @@ import net.minecraft.util.Identifier;
  * Client to server, on {@link #ACTION}: a byte ({@link #PLACE} then varint slot, or {@link #DISCARD}).
  */
 public final class HoloNet {
-    public static final Identifier HOLO = new Identifier("textcraft-build", "holo");
-    public static final Identifier ACTION = new Identifier("textcraft-build", "holo_action");
+    public static final Identifier HOLO = new Identifier("imaginari", "holo");
+    public static final Identifier ACTION = new Identifier("imaginari", "holo_action");
 
     public static final byte BEGIN = 0, DIFF = 1, STATUS = 2, END = 3;
     public static final byte WRITING = 0, DONE = 1, FAILED = 2;

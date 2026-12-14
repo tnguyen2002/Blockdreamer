@@ -8,7 +8,7 @@ There are three pieces:
 | piece | what it is | where it runs |
 |---|---|---|
 | Minecraft Java 1.20.1 + Fabric | the game, plus the loader that runs mods | your computer |
-| the textcraft mod (`textcraft-build-0.1.0.jar`) | adds the `/build` command and places the blocks | inside Minecraft |
+| the Imaginari mod (`imaginari-0.1.0.jar`) | adds the `/build` command and places the blocks | inside Minecraft |
 | the build server (`mc/server.py`) | runs the model (on a Modal GPU, or locally with MLX) and the generated program | your computer, in a terminal |
 
 The commands below are for macOS. Windows paths are given where they differ.
@@ -72,7 +72,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew build
 Copy it into the `mods` folder:
 
 ```bash
-cp build/libs/textcraft-build-0.1.0.jar ~/Library/Application\ Support/minecraft/mods/
+cp build/libs/imaginari-0.1.0.jar ~/Library/Application\ Support/minecraft/mods/
 cd ../..
 ```
 
@@ -80,7 +80,7 @@ The `mods` folder should now hold exactly these two files (version numbers can d
 
 ```
 fabric-api-0.92.x+1.20.1.jar
-textcraft-build-0.1.0.jar
+imaginari-0.1.0.jar
 ```
 
 ## 5. The build server
@@ -228,7 +228,7 @@ Commands:
 | `/build warm` | start the GPU now |
 | `/build gpu on` / `/build gpu off` | keep the GPU running (no cold starts, ~$4.29/hour) / let it stop |
 
-Settings (server URL, pre-warm on join, streaming, distance, …) are in `config/textcraft-build.json` in the
+Settings (server URL, pre-warm on join, streaming, distance, …) are in `config/imaginari.json` in the
 Minecraft folder; see [README.md](README.md#config).
 
 ## Troubleshooting
@@ -245,7 +245,7 @@ Minecraft folder; see [README.md](README.md#config).
 
 ## Uninstall
 
-- Delete `textcraft-build-0.1.0.jar` (and Fabric API, if nothing else uses it) from the `mods` folder.
+- Delete `imaginari-0.1.0.jar` (and Fabric API, if nothing else uses it) from the `mods` folder.
 - Stop the server (close its terminal, or unload the LaunchAgent).
 - Remove the Modal app: `uv run modal app stop textcraft-build`.
 

@@ -27,9 +27,9 @@ The container stops by itself after 600 s idle (`TEXTCRAFT_BUILD_SCALEDOWN`), so
 Cold starts measured 4.3 min the very first time and ~3 min with vLLM's compile cache on the volume; with the
 FlashInfer and Triton JIT caches there too (`/vol/flashinfer_cache`, `/vol/triton_cache`) a cold start took 2.3 min.
 
-**Pre-warm:** the mod asks the server to start the GPU when you join a world (`POST /warm`), so it is usually ready
-by your first `/build`. That costs one cold start (~$0.15) per world join even if you don't build, plus ~$0.07 per
-minute idle until you do; turn it off with `"prewarmOnJoin": false`, and use `/build warm` to start it by hand.
+**Pre-warm:** with `"prewarmOnJoin": true` the mod asks the server to start the GPU when you join a world
+(`POST /warm`), so it is usually ready by your first `/build`. That costs one cold start (~$0.15) per world join even
+if you don't build, plus ~$0.07 per minute idle until you do, so it is off by default; `/build warm` starts it by hand.
 
 **Keep it on:** `/build gpu on` keeps one GPU running (Modal `min_containers=1`), so there are no cold starts at
 all, at **~$4.29/hour whether you build or not**. `/build gpu off` lets it stop again. Safety nets: it is turned
@@ -85,7 +85,7 @@ uv run python -m mc.server --backend mlx --mlx-model ~/textcraft-models/qwen3.5-
    ```bash
    cd mc/mod
    JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew build
-   cp build/libs/textcraft-build-0.1.0.jar ~/Library/Application\ Support/minecraft/mods/
+   cp build/libs/imaginari-0.1.0.jar ~/Library/Application\ Support/minecraft/mods/
    ```
 
 5. Start the launcher with the **fabric-loader-1.20.1** profile.
@@ -214,12 +214,12 @@ clients don't need it). The server then calls the build server, so `serverUrl` m
 
 ### Config
 
-`config/textcraft-build.json` in the Minecraft folder (created on first launch):
+`config/imaginari.json` in the Minecraft folder (created on first launch):
 
 | key | default | |
 |---|---|---|
 | `serverUrl` | `http://127.0.0.1:8765` | the build server |
-| `prewarmOnJoin` | `true` | start the GPU when you join a world (`/build warm` does it by hand) |
+| `prewarmOnJoin` | `false` | start the GPU when you join a world (`/build warm` does it by hand) |
 | `stream` | `true` | place blocks while the model writes the program (`false`: place the finished build at once) |
 | `gap` | `3` | empty blocks between you and the build |
 | `clearArea` | `true` | clear existing blocks in the build's bounding box |

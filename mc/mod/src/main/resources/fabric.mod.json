@@ -1,11 +1,17 @@
 {
   "schemaVersion": 1,
-  "id": "textcraft-build",
+  "id": "imaginari",
   "version": "${version}",
   "name": "Imaginari",
   "description": "/build <description>: an open AI model builds it in front of you, up to 128 blocks on every side.",
   "authors": ["saxenaya1", "t0m_win", "yahlihazan", "JoshuBao"],
+  "contact": {
+    "homepage": "https://imaginari.lovable.app",
+    "sources": "https://github.com/tnguyen2002/Imaginari",
+    "issues": "https://github.com/tnguyen2002/Imaginari/issues"
+  },
   "license": "MIT",
+  "icon": "assets/imaginari/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": ["dev.textcraft.build.TextcraftBuild"],

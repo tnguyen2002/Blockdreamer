@@ -56,8 +56,8 @@ public class TextcraftClient implements ClientModInitializer {
     }
 
     private static KeyBinding key(String name, int code) {
-        return KeyBindingHelper.registerKeyBinding(new KeyBinding("key.textcraft-build." + name, InputUtil.Type.KEYSYM,
-                code, "category.textcraft-build"));
+        return KeyBindingHelper.registerKeyBinding(new KeyBinding("key.imaginari." + name, InputUtil.Type.KEYSYM,
+                code, "category.imaginari"));
     }
 
     private static void clear() {

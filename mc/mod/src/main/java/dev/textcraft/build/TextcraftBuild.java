@@ -79,7 +79,7 @@ import java.util.stream.Stream;
  * for /build undo. It can be used again and again on the same build.
  */
 public class TextcraftBuild implements ModInitializer {
-    public static final Logger LOG = LoggerFactory.getLogger("textcraft-build");
+    public static final Logger LOG = LoggerFactory.getLogger("imaginari");
 
     /** The DSL grid is 64 blocks; builds sit around its centre, so a streamed build is anchored there. */
     private static final int GRID_CENTRE = 32;
@@ -185,7 +185,7 @@ public class TextcraftBuild implements ModInitializer {
                 else if (discardHolos(player.getUuid(), true)) tell(player, Text.literal("Candidates discarded.").formatted(Formatting.GRAY));
             });
         });
-        LOG.info("textcraft-build: server {} (stream={})", config.serverUrl, config.stream);
+        LOG.info("imaginari: server {} (stream={})", config.serverUrl, config.stream);
     }
 
     private static void register(CommandDispatcher<ServerCommandSource> d) {
@@ -365,7 +365,7 @@ public class TextcraftBuild implements ModInitializer {
                     .POST(HttpRequest.BodyPublishers.ofString("{\"on\": " + on + "}")).build();
             HTTP.send(req, HttpResponse.BodyHandlers.ofString());
             gpuOn = on;
-            LOG.info("textcraft-build: GPU {}", on ? "on" : "off");
+            LOG.info("imaginari: GPU {}", on ? "on" : "off");
         } catch (Exception e) {
             LOG.warn("could not turn the GPU {}: {} (the server turns it off after 30 min without a build)", on ? "on" : "off", e.toString());
         }
@@ -525,7 +525,7 @@ public class TextcraftBuild implements ModInitializer {
                 server.execute(() -> unreachable(server, r, err));
                 return;
             }
-            Thread t = new Thread(() -> readStream(server, r, resp.body()), "textcraft-build-stream");
+            Thread t = new Thread(() -> readStream(server, r, resp.body()), "imaginari-stream");
             t.setDaemon(true);
             t.start();
         });
