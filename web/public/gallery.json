@@ -31,12 +31,12 @@
   },
   {
     "id": "sky-islands",
-    "prompt": "Floating sky islands linked by rope bridges, with waterfalls pouring off their edges, little cottages and windmills on top, and roots hanging underneath.",
-    "blocks": 30441,
+    "prompt": "connected floating islands",
+    "blocks": 20696,
     "size": [
-      74,
-      34,
-      81
+      73,
+      69,
+      75
     ]
   }
 ]

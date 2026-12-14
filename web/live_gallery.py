@@ -13,8 +13,8 @@ from mc.server import STUDENT_SYSTEM, Builder, ModalBackend
 
 OUT = Path(sys.argv[1])  # e.g. /tmp/gallery: render them with render.client.render_builds, pick the best
 PROMPTS = {
- "erupting-volcano": "an erupting volcanic mountain",
  "kraken-ship": "A red kraken sinking a pirate ship in the middle of the sea",
+ "sky-islands": "connected floating islands",
 }
 OUT.mkdir(parents=True, exist_ok=True)
 builder = Builder(ModalBackend("checkpoints/xl2_r2_pos", system=STUDENT_SYSTEM, summon=True), n=1, tries=2,
