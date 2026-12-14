@@ -131,7 +131,7 @@ Everything is in the `textcraft/` folder of our fork: [https://github.com/YashSa
 
 ```bash
 cd textcraft
-python -m training.eval_builds --model YashSax/textcraft-ministral-8b                 # ours:  86.7%
+python -m training.eval_builds --model YashSax/blockdreamer-ministral-8b                 # ours:  86.7%
 python -m training.eval_builds --model mistralai/Ministral-3-8B-Instruct-2512-BF16   # base:  29.4%
 ```
 
@@ -157,9 +157,9 @@ bash textcraft/training/recipes/xl2_r2_pos.sh
 
 **Models and data.**
 
-- Model: [https://huggingface.co/YashSax/textcraft-ministral-8b](https://huggingface.co/YashSax/textcraft-ministral-8b)
+- Model: [https://huggingface.co/YashSax/blockdreamer-ministral-8b](https://huggingface.co/YashSax/blockdreamer-ministral-8b)
 - Stage 1 data: [https://huggingface.co/datasets/tnguyen2002/textcraft](https://huggingface.co/datasets/tnguyen2002/textcraft)
-- Stage 2 and 3 data, eval requests and every eval output: [https://huggingface.co/datasets/YashSax/textcraft-grpo-data](https://huggingface.co/datasets/YashSax/textcraft-grpo-data)
+- Stage 2 and 3 data, eval requests and every eval output: [https://huggingface.co/datasets/YashSax/blockdreamer-grpo-data](https://huggingface.co/datasets/YashSax/blockdreamer-grpo-data)
 
 The model and the datasets were made for the WhiteCircle Halo competition, and the model was trained with [Halo](https://github.com/whitecircle/halo).
 
