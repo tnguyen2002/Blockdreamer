@@ -239,16 +239,26 @@ async function show (build, meta, token) {
 
 let gallery = []
 
+// ?slideshow: the page plays the gallery on its own, one build after another, with no prompt box
+const SLIDESHOW = /[?&]slideshow\b/.test(location.search)
+const HOLD_MS = 7000 // how long a finished build stays on show before the next one
+let advance = null
+
 async function pick (entry) {
   if (liveAbort) liveAbort.abort()
+  clearTimeout(advance)
   const token = ++showing // a newer pick or live build takes over the scene
   for (const b of $('gallery').children) b.classList.toggle('on', b.dataset.id === entry.id)
-  history.replaceState(null, '', `#${entry.id}`)
+  if (!SLIDESHOW) history.replaceState(null, '', `#${entry.id}`)
   $('status').textContent = 'Loading a build the model wrote…'
   const build = await fetch(`builds/${entry.id}.json`).then(r => r.json())
   if (token !== showing) return
   $('status').textContent = ''
   await show(build, `${entry.blocks.toLocaleString()} blocks · ${entry.size.join(' × ')}`, token)
+  if (SLIDESHOW && token === showing) {
+    const next = gallery[(gallery.indexOf(entry) + 1) % gallery.length]
+    advance = setTimeout(() => { if (token === showing) pick(next) }, HOLD_MS)
+  }
 }
 
 async function loadGallery () {
@@ -266,7 +276,7 @@ async function loadGallery () {
     $('gallery').append(b)
   }
   const wanted = gallery.find(g => `#${g.id}` === location.hash)
-  pick(wanted || gallery[Math.floor(Math.random() * Math.min(6, gallery.length))])
+  pick(wanted || (SLIDESHOW ? gallery[0] : gallery[Math.floor(Math.random() * Math.min(6, gallery.length))]))
 }
 
 // ---- live prompts ------------------------------------------------------------------------------------------
