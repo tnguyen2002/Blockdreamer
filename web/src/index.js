@@ -249,6 +249,7 @@ async function pick (entry) {
   clearTimeout(advance)
   const token = ++showing // a newer pick or live build takes over the scene
   for (const b of $('gallery').children) b.classList.toggle('on', b.dataset.id === entry.id)
+  for (const b of $('mine').children) b.classList.remove('on')
   if (!SLIDESHOW) history.replaceState(null, '', `#${entry.id}`)
   $('status').textContent = 'Loading a build the model wrote…'
   const build = await fetch(`builds/${entry.id}.json`).then(r => r.json())
@@ -279,6 +280,94 @@ async function loadGallery () {
   pick(wanted || (SLIDESHOW ? gallery[0] : gallery[Math.floor(Math.random() * Math.min(6, gallery.length))]))
 }
 
+// ---- your builds -------------------------------------------------------------------------------------------
+// A visitor's finished live builds are kept in their own browser (IndexedDB: a build can be megabytes), newest
+// first, the last MINE_MAX of them, each with a snapshot for its thumbnail. Nothing is sent anywhere.
+
+const MINE_MAX = 12
+const idb = () => new Promise((resolve, reject) => {
+  const req = indexedDB.open('textcraft', 1)
+  req.onupgradeneeded = () => req.result.createObjectStore('builds', { keyPath: 'id' })
+  req.onsuccess = () => resolve(req.result)
+  req.onerror = () => reject(req.error)
+})
+const tx = async (mode, fn) => {
+  const db = await idb()
+  return new Promise((resolve, reject) => {
+    const t = db.transaction('builds', mode)
+    const out = fn(t.objectStore('builds'))
+    t.oncomplete = () => resolve(out && out.result)
+    t.onerror = () => reject(t.error)
+  })
+}
+
+/** A square snapshot of the scene as it is now, for a thumbnail. */
+function snapshot () {
+  renderer.render(viewer.scene, viewer.camera)
+  const src = renderer.domElement
+  const side = Math.min(src.width, src.height) * 0.8
+  const c = document.createElement('canvas')
+  c.width = c.height = 104
+  const g = c.getContext('2d')
+  g.fillStyle = '#15191c'
+  g.fillRect(0, 0, 104, 104)
+  g.drawImage(src, (src.width - side) / 2, (src.height - side) / 2, side, side, 0, 0, 104, 104)
+  return c.toDataURL('image/jpeg', 0.85)
+}
+
+/** Save a finished live build to Your builds. */
+async function keep (prompt, made, info) {
+  if (!made.size || !window.indexedDB) return
+  const palette = []
+  const index = new Map()
+  const blocks = []
+  for (const [key, block] of made) {
+    if (!index.has(block)) { index.set(block, palette.length); palette.push(block) }
+    const [x, y, z] = key.split(',').map(Number)
+    blocks.push([x, y, z, index.get(block)])
+  }
+  const entry = { id: `mine-${Date.now()}`, at: Date.now(), prompt, palette, blocks, thumb: snapshot(),
+    count: (info && info.blocks) || blocks.length }
+  try {
+    await tx('readwrite', store => store.put(entry))
+    const all = await tx('readonly', store => store.getAll())
+    const old = all.sort((a, b) => b.at - a.at).slice(MINE_MAX)
+    if (old.length) await tx('readwrite', store => { for (const o of old) store.delete(o.id) })
+    await loadMine(entry.id)
+  } catch (e) { /* private browsing or full storage: the build simply is not kept */ }
+}
+
+/** Fill the Your builds strip, newest first; `on` marks the one on show. */
+async function loadMine (on) {
+  let all = []
+  try { if (window.indexedDB) all = await tx('readonly', store => store.getAll()) } catch (e) {}
+  all.sort((a, b) => b.at - a.at)
+  $('mine').replaceChildren(...all.map(e => {
+    const b = document.createElement('button')
+    b.dataset.id = e.id
+    b.title = e.prompt
+    b.classList.toggle('on', e.id === on)
+    const img = document.createElement('img')
+    img.src = e.thumb
+    img.alt = e.prompt
+    b.append(img)
+    b.addEventListener('click', () => replay(e))
+    return b
+  }))
+  $('mine-empty').style.display = all.length ? 'none' : ''
+}
+
+/** Show one of Your builds again. */
+async function replay (e) {
+  if (liveAbort) liveAbort.abort()
+  clearTimeout(advance)
+  const token = ++showing
+  for (const b of document.querySelectorAll('.strip button')) b.classList.toggle('on', b.dataset.id === e.id)
+  history.replaceState(null, '', location.pathname)
+  $('status').textContent = ''
+  await show({ prompt: e.prompt, palette: e.palette, blocks: e.blocks }, `${e.count.toLocaleString()} blocks · your build`, token)
+}
+
 // ---- live prompts ------------------------------------------------------------------------------------------
 
 const API = window.TEXTCRAFT_API || ''
@@ -301,23 +390,27 @@ async function live (prompt) {
   if (liveAbort) liveAbort.abort()
   const abort = liveAbort = new AbortController()
   const token = ++showing
-  for (const b of $('gallery').children) b.classList.remove('on')
+  for (const b of document.querySelectorAll('.strip button')) b.classList.remove('on')
   history.replaceState(null, '', location.pathname)
   $('go').disabled = true
   caption(prompt, 'Written live by the model')
   const say = t => { if (token === showing) $('status').textContent = t }
   say('Sending your prompt…')
   const t0 = performance.now()
+  // nothing back yet: the GPU is starting from cold (the reply only comes once it is up)
+  const waking = setTimeout(() => say('Waking the model up: after a quiet spell the first build takes about a minute…'), 6000)
   let res
   try {
     res = await fetch(`${API}/build`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }), signal: abort.signal
     })
   } catch (e) {
+    clearTimeout(waking)
     if (!abort.signal.aborted) say('Could not reach the model. Try again in a moment.')
     $('go').disabled = false
     return
   }
+  clearTimeout(waking)
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
     say(body.error || `The model is unavailable right now (${res.status}).`)
@@ -340,11 +433,16 @@ async function live (prompt) {
     }
     requestAnimationFrame(pump)
   }
+  const made = new Map() // "x,y,z" -> block, the build as written so far (saved to Your builds when it is done)
   const apply = ev => {
-    for (const [x, y, z] of ev.remove || []) viewer.setBlockStateId(new Vec3(x - stage.cx, GROUND_Y + y, z - stage.cz), 0)
+    for (const [x, y, z] of ev.remove || []) {
+      viewer.setBlockStateId(new Vec3(x - stage.cx, GROUND_Y + y, z - stage.cz), 0)
+      made.delete(`${x},${y},${z}`)
+    }
     for (const [x, y, z, block] of ev.set || []) {
       const id = stateId(block)
       if (id == null) continue
+      made.set(`${x},${y},${z}`, block)
       queue.push([x, y, z, id])
       const p = [x, y, z]
       for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]) }
@@ -389,6 +487,7 @@ async function live (prompt) {
               if (token !== showing) return
               if (queue.length) return requestAnimationFrame(settle)
               setTimeout(() => holoEnd(token), 400)
+              setTimeout(() => { if (token === showing) keep(prompt, made, ev.info) }, 1500) // once it is solid
             }
             settle()
             const n = ev.info && ev.info.blocks
@@ -422,6 +521,7 @@ async function quota () {
 }
 
 loadGallery()
+if (!SLIDESHOW) loadMine()
 if (API && !SLIDESHOW) {
   // start the GPU while the visitor looks around, so their first build skips the cold start
   fetch(`${API}/warm`, { method: 'POST' }).catch(() => {})

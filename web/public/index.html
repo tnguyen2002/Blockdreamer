@@ -41,19 +41,30 @@
     #ask button:disabled { opacity: 0.5; cursor: default; }
     #status { color: var(--muted); font-size: 12px; min-height: 16px; margin: 4px 2px 6px; }
     #quota { float: right; color: var(--muted); font-size: 11px; margin: 6px 2px 0; opacity: 0.8; }
-    #gallery { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-    #gallery button { flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border-radius: 8px; overflow: hidden;
+    /* the side strips: the gallery on the left, the visitor's own builds on the right */
+    .side { top: 50%; transform: translateY(-50%); padding: 8px; width: 74px; max-height: calc(100vh - 220px);
+      display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    #side-left { left: 16px; }
+    #side-right { right: 16px; }
+    .side .label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
+      text-align: center; line-height: 1.2; margin-bottom: 2px; }
+    .strip { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; scrollbar-width: none; }
+    .strip button { flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border-radius: 8px; overflow: hidden;
       border: 2px solid transparent; background: #15191c; cursor: pointer; }
-    #gallery button.on { border-color: #fff; }
-    #gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .strip button.on { border-color: #fff; }
+    .strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #mine-empty { color: var(--muted); font-size: 10px; text-align: center; line-height: 1.35; opacity: 0.8; }
     .embed #intro { display: none; }
-    .slideshow #ask, .slideshow #status, .slideshow #quota { display: none; }
-    .slideshow #bottom { width: auto; padding: 8px; }
-    .slideshow #gallery button { width: 64px; height: 64px; }
+    .slideshow #bottom, .slideshow #side-right { display: none; }
     @media (max-width: 700px) {
       #caption { display: none; }
       #intro { right: 16px; max-width: none; }
-      #gallery button { width: 40px; height: 40px; }
+      /* phones: the strips run across the top instead of down the sides */
+      .side { top: 12px; transform: none; width: auto; max-width: calc(50vw - 24px); max-height: none; flex-direction: row; }
+      #side-left { left: 8px; } #side-right { right: 8px; }
+      .side .label { display: none; }
+      .strip { flex-direction: row; overflow-x: auto; }
+      .strip button { width: 40px; height: 40px; }
     }
   </style>
 </head>
@@ -79,7 +90,15 @@
     </form>
     <div id="quota"></div>
     <div id="status"></div>
-    <div id="gallery"></div>
+  </div>
+  <div id="side-left" class="panel side">
+    <div class="label">Gallery</div>
+    <div id="gallery" class="strip"></div>
+  </div>
+  <div id="side-right" class="panel side">
+    <div class="label">Your builds</div>
+    <div id="mine" class="strip"></div>
+    <div id="mine-empty">Your live builds show up here</div>
   </div>
   <script>document.getElementById('prompt').addEventListener('click', e => e.currentTarget.classList.toggle('open'))</script>
   <script src="config.js"></script>
