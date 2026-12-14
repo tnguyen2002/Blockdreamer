@@ -16,7 +16,6 @@ const stateId = require('../../render/viewer/states.js').makeStateId(mcData, Blo
 
 const GROUND_Y = 64 // world y of the build's y = 0 layer
 const MARGIN = 4 // grass around the footprint
-const SKY = '#9fc9ea'
 const PLAINS = mcData.biomesByName.plains.id
 const GRASS = stateId('grass_block[snowy=false]')
 const DIRT = stateId('dirt')
@@ -34,14 +33,15 @@ function newChunk () {
 
 // ---- the scene ---------------------------------------------------------------------------------------------
 
-const renderer = new THREE.WebGLRenderer({ antialias: true })
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }) // the page's dark background shows through
+renderer.setClearColor(0x000000, 0)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
 renderer.setSize(window.innerWidth, window.innerHeight)
 document.body.prepend(renderer.domElement)
 
 const viewer = new Viewer(renderer)
 viewer.setVersion(VERSION)
-viewer.scene.background = new THREE.Color(SKY)
+viewer.scene.background = null
 viewer.camera.far = 2000
 viewer.camera.updateProjectionMatrix()
 
