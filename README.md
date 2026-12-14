@@ -1,6 +1,8 @@
 ### Writeup
 
-Team lead: @YashSax
+Team: @YashSax (Lead), @tnguyen2002 (Lead), @jc-accordance, @yachachli
+
+Website: [Textcraft](https://textcraft-demo.lovable.app)
 
 ## What we did and why
 
@@ -11,9 +13,10 @@ Like most people in their early 20s, we've been playing Minecraft for almost our
 When originally considering the problem, there were two main approches we had in mind.
 
 1. Native block generation: Train a transformer from scratch that outputs blocks natively. This would require getting prompt-build pairs, tokenizing the pairs, and teaching the model to generate those block tokens given a prompt. Approaches like Gaussian splatting would fall under this domain as well.
+2. Text to 3D Models: Using the 3d mesh that is generated from natural language, plugging into blender followed by various plug-ins that would convert this mesh into minecraft blocks. This would have also been accompanied with a postraining with prompt-3d mesh pairs.
 2. Code-based approaches: Create a Python API that allows the model to create and modify blocks and then let the model write Python code to create structures.
 
-We ended up settling on the second approach because we believed that coding and 3D modeling priors were relatively strong in frontier models and fine-tuning them specifically for minecraft structure generation would be better than training something completely from scratch.
+We ended up settling on the third approach because we believed that coding and 3D modeling priors were relatively strong in frontier models and fine-tuning them specifically for minecraft structure generation would be better than training something completely from scratch or using an overly complex mesh pipeline setup.
 
 When designing the API, we started out by testing the capabilities of Opus 5.5, our teacher model. We originally provided it a plethora of tools that allowed it to make circles or roofs or spiral staircases, etc. but eventually found that quality was best when we provided only three simple commands:
 
@@ -53,7 +56,7 @@ Through this step, the percentage of builds that actually ran without errors jum
 
 ### Stage 1.5: Building a Judge
 
-GRPO and all the interesting RL bits are cool, but they only work as well as the judge that's used. We created an agentic judge using a multimodal model. This model saw the 5 isometric views of the build, took that information and returned 4 numbers, which were averaged together to create a final score:
+GRPO and all the interesting RL bits are cool, but they only work as well as the judge that's used. We created an agentic judge using a multimodal model. This model saw 8 fixed views of the build, took that information and returned 4 numbers, which were averaged together to create a final score:
 
 1. Request - How well did the build match the request?
 2. Structure - Is the build complete? Does it structurally make sense?
@@ -62,7 +65,22 @@ GRPO and all the interesting RL bits are cool, but they only work as well as the
 
 We ended up building a custom renderer so that we didn't have to literally build the output of every rollout in a Minecraft world. While the renderer didn't perfectly mimic Minecraft's graphics, it matched enough that the judge was capable of appropriately judging builds. We hand-labeled over 200 builds and while the judge wasn't perfect, it was directionally correct when comparing two builds, which was good enough for our RL setup. With more time, we could spend more time tuning our judge setup to more closely match human preferences.
 
-We originally tried giving the judge two additional tools to judge interiors: one to place a camera anywhere and one to view a cutout of the build on a specific plane. However, we did not have time during this competition to align that judge to our standards, so we stuck with the static 5-view judge.
+We originally tried giving the judge two additional tools to judge interiors: one to place a camera anywhere and one to view a cutout of the build on a specific plane. However, we did not have time during this competition to align that judge to our standards, so we stuck with the static 8-view judge.
+
+Here is what the judge sees for one build, the treehouse forest from our demo gallery, drawn by our renderer exactly as it was during training:
+
+![The eight views the judge scores, for a treehouse forest build](assets/judge-views.jpg)
+
+1. From the south-east, above
+2. From the north-west, above
+3. Straight down from above
+4. From the south, at eye level
+5. From the east, at eye level
+6. From the north, at eye level
+7. Floor plan: everything above 40% of the height removed
+8. Cross-section: the south half removed
+
+Builds with people or animals get a ninth view, a close-up of where they stand.
 
 ### Stage 2: Rejection sampling
 
@@ -74,7 +92,7 @@ Since the model at this point is still worse than the teacher, we could have rep
 
 We do a very standard offline GRPO using the judge we built. Another 320 requests, group size of 4, ~40 steps. There are two main things that we do slightly different:
 
-1. We only keep the positive advantages in the group. From a first-principles perspective, this is definitely less compute-intensive and could introduce more stability, but to be honest it's unclear to me from a theoretical perspective why this performed better than just keeping all the advantages in the group.
+1. We only keep the positive advantages in the group. From a first-principles perspective, this is definitely less compute-intensive and could introduce more stability, but to be honest it's unclear to us from a theoretical perspective why this performed better than just keeping all the advantages in the group.
 2. The default Halo implementation uses the rank of the responses in the group, but we use the actual advantages. Using ranks is theoretically more robust because the judge only needs to be good at relative ranking, but you do lose signal if certain builds are much better than other ones.
 
 ## Results
