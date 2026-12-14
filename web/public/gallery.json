@@ -38,5 +38,15 @@
       34,
       54
     ]
+  },
+  {
+    "id": "treehouse-forest",
+    "prompt": "a forest of treehouses connected with wooden bridges",
+    "blocks": 10577,
+    "size": [
+      66,
+      30,
+      76
+    ]
   }
 ]

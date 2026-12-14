@@ -15,6 +15,7 @@ OUT = Path(sys.argv[1])  # e.g. /tmp/gallery: render them with render.client.ren
 PROMPTS = {
  "desert-oasis": "a desert landscape with an oasis in the center",
  "sky-islands": "connected sky islands",
+ "treehouse-forest": "a forest of treehouses connected with wooden bridges",
 }
 OUT.mkdir(parents=True, exist_ok=True)
 builder = Builder(ModalBackend("checkpoints/xl2_r2_pos", system=STUDENT_SYSTEM, summon=True), n=1, tries=2,
