@@ -296,7 +296,7 @@ public class TextcraftBuild implements ModInitializer {
                 JsonObject o = JsonParser.parseString(resp.body()).getAsJsonObject();
                 if (o.has("backend")) backend = o.get("backend").getAsString();
                 if (o.has("message") && (loud || "modal".equals(backend)))
-                    tell(pl, Text.literal("textcraft: " + o.get("message").getAsString()).formatted(Formatting.GRAY));
+                    tell(pl, Text.literal("Blockdreamer: " + o.get("message").getAsString()).formatted(Formatting.GRAY));
                 if ("modal".equals(backend)) waitReady(server, player);
             } catch (RuntimeException e) {
                 LOG.warn("warm-up reply: {}", e.toString());
@@ -320,8 +320,8 @@ public class TextcraftBuild implements ModInitializer {
             } catch (RuntimeException ignored) {
             }
             String idle = gpuOn ? "" : " It stops after 10 min without a build.";
-            tell(pl, Text.literal(secs < 5 ? "textcraft: GPU is running: /build starts right away." + idle
-                    : "textcraft: GPU ready (took " + Math.round(secs) + "s): /build starts right away." + idle)
+            tell(pl, Text.literal(secs < 5 ? "Blockdreamer: GPU is running: /build starts right away." + idle
+                    : "Blockdreamer: GPU ready (took " + Math.round(secs) + "s): /build starts right away." + idle)
                     .formatted(Formatting.GREEN));
         }));
     }
@@ -348,7 +348,7 @@ public class TextcraftBuild implements ModInitializer {
                 }
                 gpuOn = o.get("on").getAsBoolean();
                 if (gpuOn && "modal".equals(backend.isEmpty() ? "modal" : backend)) waitReady(server, player);
-                tell(pl, Text.literal("textcraft: " + o.get("message").getAsString()
+                tell(pl, Text.literal("Blockdreamer: " + o.get("message").getAsString()
                         + (gpuOn ? ". It also turns off when you close the world, or after 30 min without a build." : ""))
                         .formatted(gpuOn ? Formatting.YELLOW : Formatting.GRAY));
             } catch (RuntimeException e) {
@@ -571,12 +571,12 @@ public class TextcraftBuild implements ModInitializer {
                 r.job.setOpen(true);
                 jobs.add(r.job);
             }
-            case "ready" -> { if (r.slot == 0) tell(server.getPlayerManager().getPlayer(r.id), Text.literal("textcraft: GPU ready after "
+            case "ready" -> { if (r.slot == 0) tell(server.getPlayerManager().getPlayer(r.id), Text.literal("Blockdreamer: GPU ready after "
                     + Math.round(ev.get("seconds").getAsDouble()) + "s, building…").formatted(Formatting.GREEN)); }
             case "prompt" -> { if (r.slot == 0) tell(server.getPlayerManager().getPlayer(r.id), Text.literal("Improved prompt: ")
                     .formatted(Formatting.GRAY).append(Text.literal(ev.get("prompt").getAsString()).formatted(Formatting.WHITE))); }
             case "note" -> { if (!r.holo || r.of == 1) tell(server.getPlayerManager().getPlayer(r.id),
-                    Text.literal("textcraft: " + tag(r) + ev.get("text").getAsString()).formatted(Formatting.GRAY)); }
+                    Text.literal("Blockdreamer: " + tag(r) + ev.get("text").getAsString()).formatted(Formatting.GRAY)); }
             case "references" -> { if (r.slot == 0) tellReferences(server.getPlayerManager().getPlayer(r.id), ev.getAsJsonArray("items")); }
             case "blocks" -> applyDiff(r, ev);
             case "final" -> {
@@ -1248,7 +1248,7 @@ public class TextcraftBuild implements ModInitializer {
     /** One chat line per reference picture the teacher was shown: the search query, then a link that opens it. */
     private static void tellReferences(ServerPlayerEntity player, JsonArray items) {
         if (player == null || items == null || items.isEmpty()) return;
-        tell(player, Text.literal("textcraft: reference pictures shown to the model:").formatted(Formatting.GRAY));
+        tell(player, Text.literal("Blockdreamer: reference pictures shown to the model:").formatted(Formatting.GRAY));
         for (JsonElement el : items) {
             JsonObject o = el.getAsJsonObject();
             String url = o.get("url").getAsString();
