@@ -12,11 +12,11 @@
   {
     "id": "kraken-ship",
     "prompt": "A red kraken sinking a pirate ship in the middle of the sea",
-    "blocks": 53484,
+    "blocks": 37050,
     "size": [
-      108,
-      31,
-      108
+      100,
+      32,
+      100
     ]
   },
   {
@@ -31,12 +31,12 @@
   },
   {
     "id": "sky-islands",
-    "prompt": "connected floating islands",
-    "blocks": 20696,
+    "prompt": "connected sky islands",
+    "blocks": 21641,
     "size": [
-      73,
-      69,
-      75
+      78,
+      34,
+      54
     ]
   }
 ]
