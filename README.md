@@ -2,9 +2,9 @@
 
 Team: @YashSax (Lead), @tnguyen2002 (Lead), @jc-accordance, @yachachli
 
-Website: [Imaginari](https://blockdreamer.lovable.app) · Launch post: [on X](https://x.com/t0m_win/status/2132374954012561663)
+Website: [Imaginari](https://imaginari.lovable.app) · Launch post: [on X](https://x.com/t0m_win/status/2132374954012561663)
 
-[![/build an erupting volcano: the build goes up in Minecraft. Click for the full demo video.](assets/blockdreamer-volcano.gif)](https://github.com/tnguyen2002/Blockdreamer/blob/main/assets/blockdreamer-demo.mp4)
+[![/build an erupting volcano: the build goes up in Minecraft. Click for the full demo video.](assets/imaginari-volcano.gif)](https://github.com/tnguyen2002/Imaginari/blob/main/assets/imaginari-demo.mp4)
 
 ## What we did and why
 
@@ -148,7 +148,7 @@ bash imaginari/training/recipes/xl2_r2_pos.sh
 
 | Step                                         | Code                                                                                                      |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Stage 1 SFT (Halo)                           | `training/modal_sft.py` on [tnguyen2002/Blockdreamer](https://huggingface.co/datasets/tnguyen2002/Blockdreamer) |
+| Stage 1 SFT (Halo)                           | `training/modal_sft.py` on [tnguyen2002/Imaginari](https://huggingface.co/datasets/tnguyen2002/Imaginari) |
 | Requests for stages 2 and 3 and for the eval | `training/xl_prompts.py`                                                                                  |
 | Sampling 4 programs per request (vLLM)       | `training/modal_sample.py`                                                                                |
 | Running, picturing and judging the groups    | `training/grpo_round.py`, `judge/`                                                                        |
@@ -160,7 +160,7 @@ bash imaginari/training/recipes/xl2_r2_pos.sh
 **Models and data.**
 
 - Model: [https://huggingface.co/YashSax/imaginari-ministral-8b](https://huggingface.co/YashSax/imaginari-ministral-8b)
-- Stage 1 data: [https://huggingface.co/datasets/tnguyen2002/Blockdreamer](https://huggingface.co/datasets/tnguyen2002/Blockdreamer)
+- Stage 1 data: [https://huggingface.co/datasets/tnguyen2002/Imaginari](https://huggingface.co/datasets/tnguyen2002/Imaginari)
 - Stage 2 and 3 data, eval requests and every eval output: [https://huggingface.co/datasets/YashSax/imaginari-grpo-data](https://huggingface.co/datasets/YashSax/imaginari-grpo-data)
 
 The model and the datasets were made for the WhiteCircle Halo competition, and the model was trained with [Halo](https://github.com/whitecircle/halo).
@@ -191,6 +191,6 @@ Our own code, data and evals are under Apache-2.0, and the model follows its bas
 | OpenRouter    | The judge, `openai/gpt-6.1-terra`. It scored every group of builds in stages 2 and 3 (640 groups, 2,560 builds) and in the judged evals. Judge calls came to about $132 over 44 judged rounds and evals across the whole project, experiments that didn't make the final model included. The final recipe's share is about$22: $5.50 for each of the two training rounds and about$2.65 for each 160-request eval. Also the request rewriter, `z-ai/glm-5.3-flash`, for the training and eval requests and for every `/build` in the mod. |
 | Anthropic API | Claude Opus 5.5 as the teacher (about 8,250 programs for stage 1) and as the writer of the request pool. Claude Haiku 5.5 for the extra request phrasings in the stage 1 data.                                                                                                                                                                                                                                                                                                                                                            |
 | HuggingFace   | Hosts the model, both datasets and this writeup.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Lovable       | Hosts our web app, the landing page with the in-browser demo at https://blockdreamer.lovable.app: a gallery of the model's builds going up block by block, and live builds from a typed request. The live builds call the model on Modal.                                                                                                                                                                                                                                                                                               |
+| Lovable       | Hosts our web app, the landing page with the in-browser demo at https://imaginari.lovable.app: a gallery of the model's builds going up block by block, and live builds from a typed request. The live builds call the model on Modal.                                                                                                                                                                                                                                                                                               |
 
 
