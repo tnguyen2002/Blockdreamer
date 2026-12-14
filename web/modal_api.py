@@ -7,11 +7,13 @@ web build is made exactly like an in-game one. The model's program runs in the d
 which holds no secrets.
 
 Spending is capped: each visitor gets PER_HOUR builds an hour and everyone together DAILY builds a day (UTC);
-past either, /build answers 429 and the page stays a gallery. Nothing here keeps a GPU warm: the student's
-container scales to zero two minutes after its last build.
+past either, /build answers 429 and the page stays a gallery. Opening the try page calls POST /warm, which starts
+the GPU while the visitor types (capped too). Nothing here keeps a GPU warm: the student's container scales to
+zero ten minutes after its last build.
 
     uv run modal deploy web/modal_api.py          # prints the URL; put it in web/public/config.js
-    GET <url>/status                               # {"live": true, "left_today": n}
+    GET <url>/status                               # {"live", "left_today", "left_hour", "per_hour"}
+    POST <url>/warm                                # start the GPU ahead of a build
 """
 
 import json
@@ -25,6 +27,8 @@ REPO = Path(__file__).resolve().parent.parent
 MODEL = os.environ.get("TEXTCRAFT_WEB_MODEL", "checkpoints/xl2_r2_pos")
 DAILY = int(os.environ.get("TEXTCRAFT_WEB_DAILY", "300"))  # about $10-20 of GPU time at most
 PER_HOUR = int(os.environ.get("TEXTCRAFT_WEB_PER_HOUR", "6"))
+WARM_PER_HOUR = 4  # page opens that may start the GPU, per visitor
+WARM_DAILY = 400  # and for everyone: at most ~400 cold starts (~$60) a day, far fewer in practice
 MAX_PROMPT = 400
 
 image = (
@@ -71,10 +75,25 @@ def api():
     web.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
 
     @web.get("/status")
-    def status():
-        day = time.strftime("%Y%m%d", time.gmtime())
+    def status(request: Request):
+        """Whether live building is open, and how many builds are left: today for everyone, this hour for the caller."""
+        day, hour = time.strftime("%Y%m%d", time.gmtime()), time.strftime("%Y%m%d%H", time.gmtime())
         left = max(0, DAILY - limits.get(f"day:{day}", 0))
-        return {"live": left > 0, "left_today": left}
+        mine = max(0, PER_HOUR - limits.get(f"ip:{_client(request)}:{hour}", 0))
+        return {"live": left > 0, "left_today": left, "left_hour": min(mine, left), "per_hour": PER_HOUR}
+
+    @web.post("/warm")
+    def warm(request: Request):
+        """Start the GPU now (a no-op if it is up), so a visitor who opens the page does not wait for a cold start
+        when they build. Capped per visitor and per day, so it cannot be used to keep the GPU running."""
+        day, hour = time.strftime("%Y%m%d", time.gmtime()), time.strftime("%Y%m%d%H", time.gmtime())
+        ip_key, day_key = f"warm:{_client(request)}:{hour}", f"warm:{day}"
+        if limits.get(day_key, 0) >= WARM_DAILY or limits.get(ip_key, 0) >= WARM_PER_HOUR:
+            return {"ok": False}
+        limits[ip_key] = limits.get(ip_key, 0) + 1
+        limits[day_key] = limits.get(day_key, 0) + 1
+        builder.backend.warm()
+        return {"ok": True}
 
     @web.post("/build")
     async def build(request: Request):

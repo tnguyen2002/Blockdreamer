@@ -319,7 +319,7 @@ public class TextcraftBuild implements ModInitializer {
                 secs = JsonParser.parseString(resp.body()).getAsJsonObject().get("seconds").getAsDouble();
             } catch (RuntimeException ignored) {
             }
-            String idle = gpuOn ? "" : " It stops after 2 min without a build.";
+            String idle = gpuOn ? "" : " It stops after 10 min without a build.";
             tell(pl, Text.literal(secs < 5 ? "textcraft: GPU is running: /build starts right away." + idle
                     : "textcraft: GPU ready (took " + Math.round(secs) + "s): /build starts right away." + idle)
                     .formatted(Formatting.GREEN));

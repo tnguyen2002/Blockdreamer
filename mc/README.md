@@ -20,10 +20,10 @@ Measured Dec 3 2026 on an H100 ($0.001192/s):
 |---|---|---|
 | warm build (container already up), 3 candidates, medium | ~12–15 s (first blocks after ~1.5 s) | ~$0.02 |
 | first build after the container was idle (cold start: image + model load) | ~2.3 min | ~$0.17 |
-| idle tail after your last build (`scaledown_window`, 120 s) | 2 min | ~$0.14 |
+| idle tail after your last build (`scaledown_window`, 600 s) | 10 min | ~$0.72 |
 
-So a session of 10 builds costs roughly $0.27 + 10 × $0.02 + $0.14 ≈ **$0.60**; one isolated build ≈ $0.43.
-The container stops by itself after 120 s idle (`TEXTCRAFT_BUILD_SCALEDOWN`), so nothing runs between sessions.
+So a session of 10 builds costs roughly $0.27 + 10 × $0.02 + $0.72 ≈ **$1.20**; one isolated build ≈ $1.00.
+The container stops by itself after 600 s idle (`TEXTCRAFT_BUILD_SCALEDOWN`), so nothing runs between sessions.
 Cold starts measured 4.3 min the very first time and ~3 min with vLLM's compile cache on the volume; with the
 FlashInfer and Triton JIT caches there too (`/vol/flashinfer_cache`, `/vol/triton_cache`) a cold start took 2.3 min.
 
@@ -234,14 +234,14 @@ clients don't need it). The server then calls the build server, so `serverUrl` m
 | Path | What |
 |---|---|
 | `mc/server.py` | HTTP build server: prompt formatting as in training, sampling, sandboxed execution, retries |
-| `mc/modal_app.py` | Modal class serving the checkpoint with vLLM (H100, scales to zero after 120 s idle) |
+| `mc/modal_app.py` | Modal class serving the checkpoint with vLLM (H100, scales to zero after 600 s idle) |
 | `mc/mod/` | Fabric mod (Java 17, Minecraft 1.20.1, Fabric Loom 1.7, Gradle 8.10) |
 | `mc/mod/src/test/` | JUnit test: every blockstate string from the eval builds (1,253) parses into the exact state; rotation |
 | `mc/examples/` | a build returned by the server and its render |
 
 ## Stopping Modal
 
-The container stops itself after 120 s idle. To remove the deployment entirely:
+The container stops itself after 600 s idle. To remove the deployment entirely:
 
 ```bash
 uv run modal app stop textcraft-build

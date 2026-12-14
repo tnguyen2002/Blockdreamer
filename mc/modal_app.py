@@ -20,7 +20,7 @@ Settings (environment variables at deploy time):
     TEXTCRAFT_BUILD_GPU        GPU type (default H100: fastest and, per token, cheapest for this 4B model)
     TEXTCRAFT_BUILD_MODEL      a Hugging Face model id, or a checkpoint dir on the `textcraft` volume
                                (default Qwen/Qwen3.5-4B, the base model)
-    TEXTCRAFT_BUILD_SCALEDOWN  idle seconds before the container shuts down (default 120)
+    TEXTCRAFT_BUILD_SCALEDOWN  idle seconds before the container shuts down (default 600)
 """
 
 # no `from __future__ import annotations` here: modal.parameter() needs the real types of model and think
@@ -34,7 +34,7 @@ import modal
 
 GPU = os.environ.get("TEXTCRAFT_BUILD_GPU", "H100")
 MODEL = os.environ.get("TEXTCRAFT_BUILD_MODEL", "Qwen/Qwen3.5-4B")
-SCALEDOWN = int(os.environ.get("TEXTCRAFT_BUILD_SCALEDOWN", "120"))
+SCALEDOWN = int(os.environ.get("TEXTCRAFT_BUILD_SCALEDOWN", "600"))  # 10 min: a run of web visitors stays warm
 
 app = modal.App("textcraft-build")
 volume = modal.Volume.from_name("textcraft", version=2)

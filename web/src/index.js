@@ -322,6 +322,7 @@ async function live (prompt) {
     const body = await res.json().catch(() => ({}))
     say(body.error || `The model is unavailable right now (${res.status}).`)
     $('go').disabled = false
+    quota()
     return
   }
   const queue = [] // blocks sent but not placed yet, lowest first
@@ -403,7 +404,26 @@ async function live (prompt) {
   } finally {
     clearTimeout(warming)
     $('go').disabled = false
+    quota()
+  }
+}
+
+/** "4 of 6 live builds left this hour", from the API's count for this visitor. */
+async function quota () {
+  if (!API || SLIDESHOW) return
+  try {
+    const s = await fetch(`${API}/status`).then(r => r.json())
+    $('quota').textContent = !s.live
+      ? "Live building is resting for today. The gallery's builds are all here."
+      : `${s.left_hour} of ${s.per_hour} live builds left this hour`
+  } catch (e) {
+    $('quota').textContent = ''
   }
 }
 
 loadGallery()
+if (API && !SLIDESHOW) {
+  // start the GPU while the visitor looks around, so their first build skips the cold start
+  fetch(`${API}/warm`, { method: 'POST' }).catch(() => {})
+  quota()
+}

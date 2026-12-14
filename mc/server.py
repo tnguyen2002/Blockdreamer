@@ -289,7 +289,7 @@ class ModalBackend:
         if on:
             self.builder.warm.spawn()  # start it now rather than at the autoscaler's next pass
             return "GPU kept on (~$4.29/hour on an H100) until /build gpu off"
-        return "GPU off; it stops after 2 min idle"
+        return "GPU off; it stops after 10 min idle"
 
     def warm(self, wait: bool = False) -> str:
         """Start the GPU container (no-op if one is up): in the background, or with wait=True, return once it is ready."""
@@ -297,7 +297,7 @@ class ModalBackend:
             self.builder.warm.remote()
             return "GPU ready"
         self.builder.warm.spawn()
-        return "starting the GPU (ready in ~2-3 min; it stops after 2 min idle)"
+        return "starting the GPU (ready in ~2-3 min; it stops after 10 min idle)"
 
     def stream(self, messages: list[dict], n: int, temp: float, min_p: float, max_tokens: int, accept=None):
         """Yield {"texts", "stream_index", "done"}; candidate 0 is the one shown live."""
