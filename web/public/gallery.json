@@ -10,13 +10,13 @@
     ]
   },
   {
-    "id": "kraken-ship",
-    "prompt": "A red kraken sinking a pirate ship in the middle of the sea",
-    "blocks": 37050,
+    "id": "desert-oasis",
+    "prompt": "a desert landscape with an oasis in the center",
+    "blocks": 86508,
     "size": [
-      100,
-      32,
-      100
+      125,
+      17,
+      125
     ]
   },
   {

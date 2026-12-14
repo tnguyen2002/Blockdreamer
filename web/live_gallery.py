@@ -13,7 +13,7 @@ from mc.server import STUDENT_SYSTEM, Builder, ModalBackend
 
 OUT = Path(sys.argv[1])  # e.g. /tmp/gallery: render them with render.client.render_builds, pick the best
 PROMPTS = {
- "kraken-ship": "A red kraken sinking a pirate ship in the middle of the sea",
+ "desert-oasis": "a desert landscape with an oasis in the center",
  "sky-islands": "connected sky islands",
 }
 OUT.mkdir(parents=True, exist_ok=True)
