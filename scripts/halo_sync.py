@@ -1,10 +1,10 @@
 """Keep the textcraft/ folder of the Halo Competition repo in step with this repo's main branch.
 
-The competition entry (YashSax/halo-private, branch work) holds a copy of this repo in textcraft/. This copies
+The competition entry (YashSax/halo-private, branch work) holds a copy of this repo in blockdreamer/. This copies
 every file of origin/main there, except *.log files and files over 10 MB (the competition takes no file over
 10 MB), commits it in a local clone of halo-private with a Synced-From trailer, and with --push pushes it.
 
-It refuses to run when textcraft/ in halo-private was changed since the last sync, so an edit made there is
+It refuses to run when blockdreamer/ in halo-private was changed since the last sync, so an edit made there is
 never overwritten: bring that edit into this repo first, or pass --force to drop it.
 
     python scripts/halo_sync.py [--push] [--force] [--halo <clone>]    (default clone: ../halo-private)
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 MAX_BYTES = 10_000_000
-FOLDER = "textcraft"
+FOLDER = "blockdreamer"  # the folder in halo-private (named textcraft/ until Dec 13)
 BRANCH = "work"
 
 

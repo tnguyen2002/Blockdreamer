@@ -125,12 +125,12 @@ What happens after you press enter:
 
 ## How to reproduce
 
-Everything is in the `textcraft/` folder of our fork: [https://github.com/YashSax/halo](https://github.com/YashSax/halo)
+Everything is in the `blockdreamer/` folder of our fork: [https://github.com/YashSax/halo](https://github.com/YashSax/halo)
 
 **The eval.** One command, one GPU, no API keys. It samples one program per request for the 160 held-out requests over 3 seeds, runs each program, and prints the share of requests that came out as a build:
 
 ```bash
-cd textcraft
+cd blockdreamer
 python -m training.eval_builds --model YashSax/blockdreamer-ministral-8b                 # ours:  86.7%
 python -m training.eval_builds --model mistralai/Ministral-3-8B-Instruct-2512-BF16   # base:  29.4%
 ```
@@ -140,7 +140,7 @@ It needs only torch, transformers and numpy, so it runs in the public Halo image
 **The training.** The exact commands for stages 2 and 3 are in one script, which needs Modal for the GPU jobs and an OpenRouter key for the judge:
 
 ```bash
-bash textcraft/training/recipes/xl2_r2_pos.sh
+bash blockdreamer/training/recipes/xl2_r2_pos.sh
 ```
 
 
