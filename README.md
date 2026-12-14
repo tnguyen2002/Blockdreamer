@@ -2,7 +2,7 @@
 
 Team: @YashSax (Lead), @tnguyen2002 (Lead), @jc-accordance, @yachachli
 
-Website: [Imaginari](https://imaginari.lovable.app) · Launch post: [on X](https://x.com/t0m_win/status/2132374954012561663)
+Website: [Imaginari](https://imaginari.lovable.app) · Launch post: [on X](https://x.com/t0m_win/status/2132380934335029687)
 
 [![/build an erupting volcano: the build goes up in Minecraft. Click for the full demo video.](assets/imaginari-volcano.gif)](https://github.com/tnguyen2002/Imaginari/blob/main/assets/imaginari-demo.mp4)
 
