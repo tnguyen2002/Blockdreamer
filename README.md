@@ -2,7 +2,7 @@
 
 Team: @YashSax (Lead), @tnguyen2002 (Lead), @jc-accordance, @yachachli
 
-Website: [Blockdreamer](https://blockdreamer.lovable.app) · Launch post: [on X](https://x.com/t0m_win/status/2132374954012561663)
+Website: [Imaginari](https://blockdreamer.lovable.app) · Launch post: [on X](https://x.com/t0m_win/status/2132374954012561663)
 
 [![/build an erupting volcano: the build goes up in Minecraft. Click for the full demo video.](assets/blockdreamer-volcano.gif)](https://github.com/tnguyen2002/Blockdreamer/blob/main/assets/blockdreamer-demo.mp4)
 
@@ -127,13 +127,13 @@ What happens after you press enter:
 
 ## How to reproduce
 
-Everything is in the `blockdreamer/` folder of our fork: [https://github.com/YashSax/halo](https://github.com/YashSax/halo)
+Everything is in the `imaginari/` folder of our fork: [https://github.com/YashSax/halo](https://github.com/YashSax/halo)
 
 **The eval.** One command, one GPU, no API keys. It samples one program per request for the 160 held-out requests over 3 seeds, runs each program, and prints the share of requests that came out as a build:
 
 ```bash
-cd blockdreamer
-python -m training.eval_builds --model YashSax/blockdreamer-ministral-8b                 # ours:  86.7%
+cd imaginari
+python -m training.eval_builds --model YashSax/imaginari-ministral-8b                 # ours:  86.7%
 python -m training.eval_builds --model mistralai/Ministral-3-8B-Instruct-2512-BF16   # base:  29.4%
 ```
 
@@ -142,7 +142,7 @@ It needs only torch, transformers and numpy, so it runs in the public Halo image
 **The training.** The exact commands for stages 2 and 3 are in one script, which needs Modal for the GPU jobs and an OpenRouter key for the judge:
 
 ```bash
-bash blockdreamer/training/recipes/xl2_r2_pos.sh
+bash imaginari/training/recipes/xl2_r2_pos.sh
 ```
 
 
@@ -159,9 +159,9 @@ bash blockdreamer/training/recipes/xl2_r2_pos.sh
 
 **Models and data.**
 
-- Model: [https://huggingface.co/YashSax/blockdreamer-ministral-8b](https://huggingface.co/YashSax/blockdreamer-ministral-8b)
+- Model: [https://huggingface.co/YashSax/imaginari-ministral-8b](https://huggingface.co/YashSax/imaginari-ministral-8b)
 - Stage 1 data: [https://huggingface.co/datasets/tnguyen2002/Blockdreamer](https://huggingface.co/datasets/tnguyen2002/Blockdreamer)
-- Stage 2 and 3 data, eval requests and every eval output: [https://huggingface.co/datasets/YashSax/blockdreamer-grpo-data](https://huggingface.co/datasets/YashSax/blockdreamer-grpo-data)
+- Stage 2 and 3 data, eval requests and every eval output: [https://huggingface.co/datasets/YashSax/imaginari-grpo-data](https://huggingface.co/datasets/YashSax/imaginari-grpo-data)
 
 The model and the datasets were made for the WhiteCircle Halo competition, and the model was trained with [Halo](https://github.com/whitecircle/halo).
 

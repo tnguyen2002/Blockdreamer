@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "textcraft-build",
   "version": "${version}",
-  "name": "Blockdreamer",
+  "name": "Imaginari",
   "description": "/build <description>: an open AI model builds it in front of you, up to 128 blocks on every side.",
   "authors": ["saxenaya1", "t0m_win", "yahlihazan", "JoshuBao"],
   "license": "MIT",
