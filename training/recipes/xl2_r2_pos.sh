@@ -10,6 +10,12 @@
 # The requests of both rounds and of the eval come from training/xl_prompts.py (the rewrites also go through OpenRouter):
 #   uv run --env-file .env python -m training.xl_prompts --seen <ids the student was trained on> \
 #       --out data/grpo/xl2_r1 data/grpo/xl2_r2 --eval data/grpo/xl2_eval --eval-base data/grpo/xl_eval/prompts.jsonl
+#
+# The SFT student itself (stage 1) is one Halo SFT run on https://huggingface.co/datasets/tnguyen2002/textcraft,
+# with train.jsonl and val.jsonl put in data/sft/xlarge_v2/: 1 epoch (1,548 steps), lr 1e-5 with 10 warmup steps
+# and cosine decay, 16 sequences a step, 6,400 tokens at most, full fine-tune on one B200:
+#   uv run modal run training/modal_sft.py --name sft_xlarge_v2_ministral8b --data xlarge_v2 --epochs 1 --lr 1e-5 \
+#       --model mistralai/Ministral-3-8B-Instruct-2512-BF16
 set -eu
 BASE=checkpoints/sft_xlarge_v2_ministral8b/checkpoint-1548
 
