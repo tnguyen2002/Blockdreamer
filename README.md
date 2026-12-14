@@ -1,83 +1,159 @@
-# textcraft
+### Writeup
 
-Text → Minecraft build model, post-trained with GRPO, rewarded by a VLM grader that scores each build 0–100 from rendered views (`judge/grade.py`). The full design is in [PLAN.md](PLAN.md).
+Team lead: @YashSax
 
-## Status
+## What we did and why
 
-- **Prompts:** done. 53,004 train and 500 eval prompts in `data/prompts/` (see `stats.json`).
-- **Renderer:** working prototype. It renders 5 views per build with real Minecraft textures, plus A-vs-B comparison sheets.
-- **Build API + executor:** the model writes a Python program that calls two functions, `safeSetBlock` and `safeFill` (the helpers MC-Bench gives its models; wrappers over `/setblock` and `/fill`). It replaced the earlier ten-function DSL (`fill`, `walls`, `roof_gable`, ...) on Dec 6 2026. Invalid block names, states and options are warnings (the call is skipped). AST-whitelisted Python, run in a subprocess with a time limit; auto pane/fence/wall connections and door halves. The model-facing reference is `dsl/spec.md`.
-- **Student:** `/build` now runs the base Qwen3.5-4B with the reference in its system prompt and no post-training. The earlier SFT checkpoints, and the programs under `data/` (teacher, SFT, eval), were written in the earlier DSL and no longer execute; retraining on the two-function API is not done.
-- **Next:** Claude-written builds for ~100 eval prompts, known-winner judge-validation pairs, small-judge vs Claude-judge comparison.
-- **People and animals:** `summon()` (`dsl/spec_entities.md`: armor stands, villagers, animals) is documented in full to the teacher (`/build teacher`); the default student is told about it in one sentence of its system message (`STUDENT_SYSTEM`) and has to learn it from teacher programs that use `summon()` in its training data. The renderer has to draw entities before the grader can score them.
+Like most people in their early 20s, we've been playing Minecraft for almost our entire lives. However, despite knowing by heart the probabilities of chicken yield per egg throw (there's actually a 1 in 256 chance you get 4 chickens hatched from a single egg!) and knowing the nuances of redstone quasi-connectivity, designing large-scale builds is something we all struggle with. To finally live out our childhood dreams, we spent the past week post-training Ministral 3-8B to generate minecraft megabuilds! All you need is one prompt to generate a massive 128x128x128 build of anything your heart desires.
 
-## Minecraft: `/build` in-game
+## Setup
 
-Type `/build <description>` in Minecraft Java 1.20.1 (Fabric) and the model (the base Qwen3.5-4B, or Claude with `/build teacher`) generates the build and places it in front of you. Quick start (step-by-step install from scratch in [mc/INSTALL.md](mc/INSTALL.md); costs and config in [mc/README.md](mc/README.md)):
+When originally considering the problem, there were two main approches we had in mind.
 
-```bash
-uv run modal deploy mc/modal_app.py      # once: vLLM on a Modal H100, scales to zero after 120 s idle
-uv run python -m mc.server               # local build server on http://127.0.0.1:8765
-cd mc/mod && JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew build   # mod jar in mc/mod/build/libs/
+1. Native block generation: Train a transformer from scratch that outputs blocks natively. This would require getting prompt-build pairs, tokenizing the pairs, and teaching the model to generate those block tokens given a prompt. Approaches like Gaussian splatting would fall under this domain as well.
+2. Code-based approaches: Create a Python API that allows the model to create and modify blocks and then let the model write Python code to create structures.
+
+We ended up settling on the second approach because we believed that coding and 3D modeling priors were relatively strong in frontier models and fine-tuning them specifically for minecraft structure generation would be better than training something completely from scratch.
+
+When designing the API, we started out by testing the capabilities of Opus 5.5, our teacher model. We originally provided it a plethora of tools that allowed it to make circles or roofs or spiral staircases, etc. but eventually found that quality was best when we provided only three simple commands:
+
+```
+safeSetBlock(x, y, z, block) # Place a block in a location
+safeFill(x1, y1, z1, x2, y2, z2, block) # Fills a space with a block
+summon(x, y, z, entity, *options) # Place an entity (mob, armor stand, etc.)
 ```
 
-Then install Fabric Loader + Fabric API for 1.20.1, copy the jar to `.minecraft/mods/`, open a world with cheats on, and type `/build a stone watchtower` (always up to 128 blocks across; `/refine <change>` to alter the last build, `/build undo`). A warm build takes ~15 s and ~$0.02 of GPU; the first after an idle period adds a ~4 min cold start (~$0.27).
+*Note that `air` is a valid block type
 
-## Setup on a new machine
+## Method
 
-Requirements: [uv](https://docs.astral.sh/uv/), **Node 22** (not newer), and an Anthropic API key.
+### Stage 1: SFT on Opus 5.5
 
-```bash
-uv sync --extra embed            # Python deps (embed extra = sentence-transformers for dedup)
-export ANTHROPIC_API_KEY=...     # add to your shell profile to keep it
+We warm-started the post-training by running SFT off of outputs generated by Opus 5.5. Our data mixture contained a combination of structures, scenes, redstone, and more. We ran those prompts through Opus 5.5 and generated ~8k programs. We then augmented this by rewriting three valid prompts per program to generate 24k total training samples.
+
+(From my understanding of the Anthropic TOS, since these are our own outputs on a specialized, non-commercial, and non-competitive application, we are allowed to use Opus 5.5 as a teacher model.)
+
+Through this step, the percentage of builds that actually ran without errors jumped from **29% to 80%**.
+
+### Stage 1.5: Building a Judge
+
+GRPO and all the interesting RL bits are cool, but they only work as well as the judge that's used. We created an agentic judge using a multimodal model. This model saw the 5 isometric views of the build, took that information and returned 4 numbers, which were averaged together to create a final score:
+
+1. Request - How well did the build match the request?
+2. Structure - Is the build complete? Does it structurally make sense?
+3. Detail - Good builders leverage consistent block palettes, depth, and layering
+4. Interior (if applicable) - How well is the interior built?
+
+We ended up building a custom renderer so that we didn't have to literally build the output of every rollout in a Minecraft world. While the renderer didn't perfectly mimic Minecraft's graphics, it matched enough that the judge was capable of appropriately judging builds. We hand-labeled over 200 builds and while the judge wasn't perfect, it was directionally correct when comparing two builds, which was good enough for our RL setup. With more time, we could spend more time tuning our judge setup to more closely match human preferences.
+
+We originally tried giving the judge two additional tools to judge interiors: one to place a camera anywhere and one to view a cutout of the build on a specific plane. However, we did not have time during this competition to align that judge to our standards, so we stuck with the static 5-view judge.
+
+### Stage 2: Rejection sampling
+
+After SFT-ing off Opus 5.5, we took about 320 requests (half new, half from the original SFT dataset) and had the model generate 4 completions for each one at a high temperature (1.0). We then ran the judge on all 4 and ran SFT off the best one in each group. This increased the average score on our eval set by 4.4% and boosted the success rate (the rate at which a program runs without runtime errors) by 5%.
+
+Since the model at this point is still worse than the teacher, we could have replaced this step by just doing more distillation. However, generating teacher traces is much more expensive, and because we were confident that our judge was directionally correct, we were able to see meaningful improvements in this stage with relatively low cost.
+
+### Stage 3: Offline GRPO
+
+We do a very standard offline GRPO using the judge we built. Another 320 requests, group size of 4, ~40 steps. There are two main things that we do slightly different:
+
+1. We only keep the positive advantages in the group. From a first-principles perspective, this is definitely less compute-intensive and could introduce more stability, but to be honest it's unclear to me from a theoretical perspective why this performed better than just keeping all the advantages in the group.
+2. The default Halo implementation uses the rank of the responses in the group, but we use the actual advantages. Using ranks is theoretically more robust because the judge only needs to be good at relative ranking, but you do lose signal if certain builds are much better than other ones.
+
+## Results
+
+Below are the results on a 120-prompt eval set. The final model drastically improves compared to the base.
+
+
+| Model               | Judged score (failed programs count as 0) | Programs that built | Score of builds that ran |
+| ------------------- | ----------------------------------------- | ------------------- | ------------------------ |
+| Claude Opus 5.5     | 69.4                                      | 97.5%               | 71.1                     |
+| Base Ministral 3 8B | 5.8                                       | 31.7%               | 18.4                     |
+| Final model         | 50.9                                      | 87.5%               | 58.2                     |
+
+
+### In the game
+
+The model runs live inside Minecraft through a Fabric mod (Minecraft 1.20.1) that adds one command:
+
+```
+/build a fishing village with villagers on the docks
 ```
 
-The renderer's native modules (`gl`, `canvas`) have no prebuilt binaries for Apple silicon on current Node, so they compile from source. On macOS that needs Node 22 (they fail to build on Node 26), Cairo/Pango libraries, and a `python` executable on PATH (gl's build calls bare `python`):
+What happens after you press enter:
+
+1. The mod sends the request to a small build server.
+2. The server has a small model (GLM 5.3 Flash) rewrite the short request into a detailed one, the kind of request the model was trained on.
+3. The post-trained model, served with vLLM on a Modal H100, writes a plan and a program.
+4. The program runs in the sandbox. If it fails, the server samples a second program.
+5. The mod places the blocks and summons the people and animals on the ground in front of you.
+
+## How to reproduce
+
+Everything is in the `textcraft/` folder of our fork: [https://github.com/YashSax/halo](https://github.com/YashSax/halo)
+
+**The eval.** One command, one GPU, no API keys. It samples one program per request for the 160 held-out requests over 3 seeds, runs each program, and prints the share of requests that came out as a build:
 
 ```bash
-brew install node@22 pkgconf cairo pango libpng jpeg giflib librsvg pixman   # node@22 is keg-only; your default node is unchanged
-mkdir -p ~/.local/pyshim && ln -sf /Library/Developer/CommandLineTools/usr/bin/python3 ~/.local/pyshim/python
-cd render/viewer && PATH=~/.local/pyshim:/opt/homebrew/opt/node@22/bin:$PATH npm install   # postinstall patches prismarine-viewer
-export TEXTCRAFT_NODE=/opt/homebrew/opt/node@22/bin/node   # used by dsl.run --render
+cd textcraft
+python -m training.eval_builds --model YashSax/textcraft-ministral-8b                 # ours:  86.7%
+python -m training.eval_builds --model mistralai/Ministral-3-8B-Instruct-2512-BF16   # base:  29.4%
 ```
 
-On headless Linux, the renderer's `gl`/`canvas` packages also need system libraries (`libxi-dev libglu1-mesa-dev libglew-dev pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev`) and a virtual display or `xvfb-run`.
+It needs only torch, transformers and numpy, so it runs in the public Halo image as is. On one H100 it took 42 minutes for our model and 76 for the base model, whose prompt is longer because it has to be given the whole function reference.
 
-## Layout
-
-| Path | What |
-|---|---|
-| `prompts/taxonomy.py` | category / style / size / phrasing axes used to sample prompt specs |
-| `prompts/generate.py` | generates prompts with Claude (resumable; reports token cost) |
-| `prompts/finalize.py` | exact + embedding near-dup removal (cosine ≥ 0.96), stratified 500-prompt eval split |
-| `dsl/spec.md` | model-facing reference (World, Blocks, Functions, Example), used in the system prompt |
-| `dsl/api.py` | voxel grid + the two building functions (`safeSetBlock`, `safeFill`, with MC-Bench's modes: keep, outline, hollow, replace with a filter) and auto block states |
-| `dsl/sandbox.py`, `dsl/worker.py`, `dsl/executor.py` | AST whitelist + restricted builtins; subprocess per program with time/CPU limits; `execute()` / `execute_many()` |
-| `dsl/blocks.py`, `dsl/blocks_1_20_1.json` | block-state validation (table exported by `render/viewer/export-blocks.js`) |
-| `tests/test_dsl.py` | DSL / sandbox / executor tests (`uv run pytest`) |
-| `render/test_builds.py` | hand-made test builds; defines the build JSON format (`palette` + `[x, y, z, i]` blocks) |
-| `render/viewer/render.js` | headless 5-view renderer (prismarine-viewer); `--pair a.json b.json` writes an A-vs-B sheet |
-| `render/viewer/patch-viewer.js` | fixes upstream bugs (stairs treated as air; 1.18+ section offset) |
-| `mc/server.py`, `mc/modal_app.py`, `mc/mod/` | in-game `/build`: local build server, Modal vLLM endpoint, Fabric 1.20.1 mod ([mc/README.md](mc/README.md)) |
-| `data/prompts/` | generated prompt data (`raw.jsonl` before dedup, `train.jsonl`, `eval.jsonl`, `stats.json`) |
-
-## Common commands
+**The training.** The exact commands for stages 2 and 3 are in one script, which needs Modal for the GPU jobs and an OpenRouter key for the judge:
 
 ```bash
-uv run python -m prompts.generate --target 60000           # generate prompts
-uv run python -m prompts.finalize                           # dedup + split
-python3 render/test_builds.py                               # write test builds to render/examples/
-uv run python -m dsl.run prog.py --out-dir builds/ --render render/out/dsl   # execute DSL programs (+ render)
-uv run pytest                                               # tests
-cd render/viewer && $TEXTCRAFT_NODE render.js --out ../out --pair ../examples/cottage.json ../examples/cottage_damaged.json
+bash textcraft/training/recipes/xl2_r2_pos.sh
 ```
 
-## Halo Competition copy
 
-The competition entry (`YashSax/halo-private`, branch `work`) holds a copy of this repo in its `textcraft/` folder. After pushing main, bring the copy in step:
+| Step                                         | Code                                                                                                      |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Stage 1 SFT (Halo)                           | `training/modal_sft.py` on [tnguyen2002/textcraft](https://huggingface.co/datasets/tnguyen2002/textcraft) |
+| Requests for stages 2 and 3 and for the eval | `training/xl_prompts.py`                                                                                  |
+| Sampling 4 programs per request (vLLM)       | `training/modal_sample.py`                                                                                |
+| Running, picturing and judging the groups    | `training/grpo_round.py`, `judge/`                                                                        |
+| Stage 2 SFT on the best sample (Halo)        | `training/best_samples.py`, `training/modal_sft.py`                                                       |
+| Stage 3 offline GRPO (Halo)                  | `training/modal_grpo.py`                                                                                  |
+| Judged eval, blind against another model     | `training/grpo_round.py mix`, `groups`, `compare`                                                         |
 
-```bash
-python3 scripts/halo_sync.py --push    # needs a clone of halo-private next to this repo (../halo-private)
-```
 
-It copies every file except `*.log` files and files over 10 MB, the competition's limit. It stops instead of overwriting when someone edited `textcraft/` in halo-private since the last sync.
+**Models and data.**
+
+- Model: [https://huggingface.co/YashSax/textcraft-ministral-8b](https://huggingface.co/YashSax/textcraft-ministral-8b)
+- Stage 1 data: [https://huggingface.co/datasets/tnguyen2002/textcraft](https://huggingface.co/datasets/tnguyen2002/textcraft)
+- Stage 2 and 3 data, eval requests and every eval output: [https://huggingface.co/datasets/YashSax/textcraft-grpo-data](https://huggingface.co/datasets/YashSax/textcraft-grpo-data)
+
+The model and the datasets were made for the WhiteCircle Halo competition, and the model was trained with [Halo](https://github.com/whitecircle/halo).
+
+## Third-party materials
+
+
+| What                                                                                          | Version                                  | Used for                                                                                                                                 | License or terms                |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| [Halo](https://github.com/whitecircle/halo)                                                   | 1.3.0, `competition` branch at `d182836` | All training: SFT and offline GRPO                                                                                                       | Halo License                    |
+| [Ministral 3 8B Instruct](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16) | 2512, BF16                               | The base model                                                                                                                           | Apache-2.0                      |
+| Claude Opus 5.5                                                                               | `claude-opus-5-5`                        | Teacher programs for stage 1; writing the requests                                                                                       | Anthropic's terms               |
+| Claude Haiku 5.5                                                                              | `claude-haiku-5-5`                       | Two extra phrasings of each stage 1 request                                                                                              | Anthropic's terms               |
+| GPT-6.1 Terra                                                                                 | `openai/gpt-6.1-terra` on OpenRouter     | The judge: rewards for stages 2 and 3, and the judged eval                                                                               | OpenAI's and OpenRouter's terms |
+| GLM 5.3 Flash                                                                                 | `z-ai/glm-5.3-flash` on OpenRouter       | Rewriting short requests into detailed ones: half the requests of stages 2 and 3, 40 of the eval requests, and every `/build` in the mod | Z.ai's and OpenRouter's terms   |
+| vLLM                                                                                          | 0.32.0                                   | Sampling programs and serving the model                                                                                                  | Apache-2.0                      |
+| Fabric loader and API                                                                         | 0.16.14 and 0.92.6 for Minecraft 1.20.1  | The in-game mod                                                                                                                          | Apache-2.0                      |
+
+
+Our own code, data and evals are under Apache-2.0, and the model follows its base model's license, also Apache-2.0.
+
+## Platforms used
+
+
+| Platform      | What we used it for                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modal         | Every GPU job. Training with Halo on one B200: the stage 1 SFT, the stage 2 SFT (17 steps) and the stage 3 offline GRPO (39 steps). Sampling with vLLM and the token-free eval on one H100 (the eval took 42, 47 and 76 minutes for the three models). Serving the model for the Minecraft mod on an H100. About $41.50 of Modal compute in total.                                                                                                                                                                                        |
+| OpenRouter    | The judge, `openai/gpt-6.1-terra`. It scored every group of builds in stages 2 and 3 (640 groups, 2,560 builds) and in the judged evals. Judge calls came to about $132 over 44 judged rounds and evals across the whole project, experiments that didn't make the final model included. The final recipe's share is about$22: $5.50 for each of the two training rounds and about$2.65 for each 160-request eval. Also the request rewriter, `z-ai/glm-5.3-flash`, for the training and eval requests and for every `/build` in the mod. |
+| Anthropic API | Claude Opus 5.5 as the teacher (about 8,250 programs for stage 1) and as the writer of the request pool. Claude Haiku 5.5 for the extra request phrasings in the stage 1 data.                                                                                                                                                                                                                                                                                                                                                            |
+| HuggingFace   | Hosts the model, both datasets and this writeup.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+
+
