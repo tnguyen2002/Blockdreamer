@@ -1,0 +1,35 @@
+{
+ "model": "/vol/checkpoints/sft_xlarge_v2_ministral8b/checkpoint-1548",
+ "reference": "student",
+ "requests": 160,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "temp": 1.0,
+ "min_p": 0.05,
+ "max_new_tokens": 8192,
+ "built_percent": 80.62,
+ "built_percent_by_seed": [
+  86.25,
+  79.38,
+  76.25
+ ],
+ "built_percent_sd": 5.12,
+ "failures": {
+  "TypeError": 33,
+  "NameError": 17,
+  "SyntaxError": 15,
+  "ValueError": 12,
+  "IndexError": 9,
+  "Timeout": 3,
+  "ZeroDivisionError": 3,
+  "DSLError": 1
+ },
+ "cut_off_at_token_limit": 0,
+ "median_blocks_of_builds": 47157,
+ "median_block_types_of_builds": 39,
+ "builds_with_entities_percent": 26.4,
+ "minutes": 47.4
+}

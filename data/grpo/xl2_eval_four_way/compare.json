@@ -1,0 +1,40 @@
+{
+ "groups": 120,
+ "note": "one program per model per request; students: seed 0 of training.eval_builds; teacher: claude-opus-5-5, low effort",
+ "teacher": {
+  "mean_reward": 69.4,
+  "se": 1.3,
+  "built_percent": 97.5,
+  "mean_reward_of_builds": 71.1
+ },
+ "base": {
+  "mean_reward": 5.8,
+  "se": 0.8,
+  "built_percent": 31.7,
+  "mean_reward_of_builds": 18.4
+ },
+ "sft": {
+  "mean_reward": 50.2,
+  "se": 2.0,
+  "built_percent": 89.2,
+  "mean_reward_of_builds": 56.3
+ },
+ "final": {
+  "mean_reward": 50.9,
+  "se": 2.0,
+  "built_percent": 87.5,
+  "mean_reward_of_builds": 58.2
+ },
+ "final_minus_sft": {
+  "mean": 0.6,
+  "se": 2.5
+ },
+ "final_minus_base": {
+  "mean": 45.1,
+  "se": 2.1
+ },
+ "teacher_minus_final": {
+  "mean": 18.5,
+  "se": 2.3
+ }
+}

@@ -4,10 +4,10 @@
 #   round 1  320 requests -> 4 samples each from the SFT student -> judged in blind groups (Terra on OpenRouter)
 #            -> SFT on each group's best sample (Halo, lr 2e-6)                                -> xl2_r1_best
 #   round 2  320 new requests -> 4 samples each from xl2_r1_best -> judged
-#            -> offline GRPO, positive advantages only (Halo, lr 2e-6, KL 0.1, 32 groups a step) -> xl2_r2_pos
+#            -> offline GRPO, positive advantages only (Halo, lr 2e-6, KL 0.1, 32 programs a step) -> xl2_r2_pos
 #
 # Needs Modal (GPU jobs) and OPENROUTER_API_KEY in .env (the judge). Run from the textcraft folder.
-# The requests of both rounds and of the eval come from training/xl_prompts.py (ANTHROPIC_API_KEY for the rewrites):
+# The requests of both rounds and of the eval come from training/xl_prompts.py (the rewrites also go through OpenRouter):
 #   uv run --env-file .env python -m training.xl_prompts --seen <ids the student was trained on> \
 #       --out data/grpo/xl2_r1 data/grpo/xl2_r2 --eval data/grpo/xl2_eval --eval-base data/grpo/xl_eval/prompts.jsonl
 set -eu
