@@ -33,12 +33,14 @@ MAX_PROMPT = 400
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install("numpy", "fastapi[standard]")
+    .pip_install("numpy", "fastapi[standard]", "openai")  # openai: the client for the prompt rewriter on OpenRouter
     .env({"TEXTCRAFT_WEB_MODEL": MODEL, "TEXTCRAFT_WEB_DAILY": str(DAILY), "TEXTCRAFT_WEB_PER_HOUR": str(PER_HOUR)})
     .add_local_python_source("dsl", "mc", "programs", "render")
     .add_local_dir(REPO / "dsl", "/root/dsl", ignore=lambda p: p.suffix not in (".json", ".md"))  # tables, specs
 )
 app = modal.App("textcraft-web", image=image)
+# OPENROUTER_API_KEY for the prompt rewriter (mc.server.PromptImprover); without it builds go ahead unrewritten
+REWRITER = modal.Secret.from_name("openrouter", required_keys=["OPENROUTER_API_KEY"])
 limits = modal.Dict.from_name("textcraft-web-limits", create_if_missing=True)
 
 
@@ -59,7 +61,7 @@ def _take(ip: str) -> str | None:
     return None
 
 
-@app.function(timeout=10 * 60, scaledown_window=60)
+@app.function(timeout=10 * 60, scaledown_window=60, secrets=[REWRITER])
 @modal.concurrent(max_inputs=32)
 @modal.asgi_app()
 def api():
@@ -67,10 +69,12 @@ def api():
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.responses import JSONResponse, StreamingResponse
 
-    from mc.server import STUDENT_SYSTEM, Builder, ModalBackend
+    from mc.server import IMPROVE_MODEL, STUDENT_SYSTEM, Builder, ModalBackend, PromptImprover
 
+    # the build server's defaults for /build, plus its prompt rewriter: the student was trained on detailed
+    # requests, so a visitor's short one is first rewritten into a detailed one (as /build improve does in game)
     builder = Builder(ModalBackend(MODEL, system=STUDENT_SYSTEM, summon=True), n=1, tries=2, temp=0.7, min_p=0.05,
-                      max_tokens=12288)  # the build server's defaults for /build
+                      max_tokens=12288, improver=PromptImprover(IMPROVE_MODEL))
     web = FastAPI()
     web.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
 
@@ -109,7 +113,10 @@ def api():
 
         def events():
             try:
-                for ev in builder.build_stream(prompt, "xlarge"):
+                for ev in builder.build_stream(prompt, "xlarge", improve=True):
+                    if ev["type"] == "prompt":  # the rewritten request: the page shows only what the visitor typed
+                        print(f"[web] rewritten {prompt[:60]!r} -> {ev['prompt'][:160]!r}", flush=True)
+                        continue
                     ev = {k: v for k, v in ev.items() if k not in ("_build", "rounds", "program", "animation")}
                     if ev["type"] == "final":
                         print(f"[web] ok={ev['ok']} {json.dumps(ev.get('info'))} {prompt[:80]!r}", flush=True)
