@@ -794,6 +794,7 @@ class Builder:
             return {**out, **(final.get("_build") or {}), **({"improved_prompt": improved} if improved else {})}
         backend = self.backend_for(model)
         n = getattr(backend, "n", self.n)
+        asked = improve  # the player asked for the rewrite (/build improve): show it to them
         improve = (improve or getattr(backend, "improve", False)) and not refine and self.improver is not None
         size = size if size in SIZES else DEFAULT_SIZE
         summon = getattr(backend, "summon", False)  # a student whose system message tells it about summon()
@@ -807,7 +808,8 @@ class Builder:
         if improve:
             rec["prompt"], cost = self.improve(prompt, size, share, rec["entities"])
             messages = [{"role": "user", "content": request_text(rec)}]
-            extra = {"improved_prompt": rec["prompt"]}
+            # a rewrite nobody asked for (every request, under the hood) is kept for the log, not sent back
+            extra = {"improved_prompt" if asked else "_rewritten_prompt": rec["prompt"]}
         found = None if base else self.reference_content(rec, model, references)
         if found:
             messages, extra, cost = [{"role": "user", "content": found[0]}], {**extra, "references": found[1]}, cost + found[2]
@@ -873,6 +875,7 @@ class Builder:
             return
         backend = self.backend_for(model)
         n = getattr(backend, "n", self.n)
+        asked = improve  # the player asked for the rewrite (/build improve): show it to them
         improve = (improve or getattr(backend, "improve", False)) and not refine and self.improver is not None
         size = size if size in SIZES else DEFAULT_SIZE
         summon = getattr(backend, "summon", False)  # a student whose system message tells it about summon()
@@ -889,7 +892,8 @@ class Builder:
         if improve:
             rec["prompt"], cost = self.improve(prompt, size, share, rec["entities"])
             messages = [{"role": "user", "content": request_text(rec)}]
-            yield {"type": "prompt", "prompt": rec["prompt"]}
+            # "prompt" is shown to the player; "rewrite" (under the hood) is only logged, never sent on
+            yield {"type": "prompt" if asked else "rewrite", "prompt": rec["prompt"]}
         refs = None
         if not base and references and self.references and model == "teacher":
             yield {"type": "note", "text": "searching the web for reference pictures..."}
@@ -1137,9 +1141,10 @@ def make_handler(builder: Builder):
             try:
                 for ev in builder.build_stream(prompt, size, model=model, improve=improve, refine=refine,
                                                animate=animate, share=share, references=references):
-                    self._chunk({k: v for k, v in ev.items() if k not in ("_build", "rounds")})
-                    if ev["type"] == "prompt":
+                    if ev["type"] in ("prompt", "rewrite"):
                         improved = ev["prompt"]
+                    if ev["type"] != "rewrite":  # the player sees only their own words unless they asked
+                        self._chunk({k: v for k, v in ev.items() if k not in ("_build", "rounds")})
                     if ev["type"] == "final":
                         log_build(prompt, size, model, ev, improved, refine)
                         print(f"[stream] -> ok={ev['ok']} {json.dumps(ev.get('info'))}", flush=True)
@@ -1180,8 +1185,8 @@ def make_handler(builder: Builder):
                 print(f"[batch] {len(items)} builds from {len(body['requests'])} requests", flush=True)
                 results = []
                 for (i, j), args, out in zip(where, items, builder.build_batch(items)):
-                    log_build(args["prompt"], args["size"], args["model"], out, out.get("improved_prompt"),
-                              args["refine"])
+                    log_build(args["prompt"], args["size"], args["model"], out,
+                              out.get("improved_prompt") or out.pop("_rewritten_prompt", None), args["refine"])
                     out.pop("rounds", None)
                     results.append({"index": i, "sample": j, "prompt": args["prompt"], **out})
                 info = {"builds": len(results), "ran": sum(bool(r["ok"]) for r in results),
@@ -1234,7 +1239,7 @@ def make_handler(builder: Builder):
                 if path == "/build/stream":
                     return self._stream(prompt, size, model, improve, refine, animate, share, args["references"])
                 out = builder.build(prompt, size, model, improve, refine, animate, share, args["references"])
-                log_build(prompt, size, model, out, out.get("improved_prompt"), refine)
+                log_build(prompt, size, model, out, out.get("improved_prompt") or out.pop("_rewritten_prompt", None), refine)
                 out.pop("rounds", None)
                 print(f"[build] -> ok={out['ok']} {json.dumps(out.get('info'))}", flush=True)
                 self._send(200, out)
@@ -1275,6 +1280,9 @@ def main() -> None:
                     help='the distilled Qwen student for "model": "sft": a checkpoint dir on the Modal volume')
     ap.add_argument("--teacher-model", default="claude-opus-5-5",
                     help='Claude model for "model": "teacher" requests and for "improve": true')
+    ap.add_argument("--no-improve", dest="improve_all", action="store_false",
+                    help="send requests to the default student as typed (by default each is first rewritten into a "
+                         "detailed one, as the student was trained on; the player still sees only what they typed)")
     ap.add_argument("--improve-model", default=IMPROVE_MODEL,
                     help="OpenRouter model that rewrites prompts for \"improve\"")
     ap.add_argument("--teacher-effort", default="low", choices=["low", "medium", "high", "xhigh", "max"],
@@ -1288,7 +1296,9 @@ def main() -> None:
             ap.error("--backend mlx needs --mlx-model")
         backend = MLXBackend(args.mlx_model)
     else:
-        backend = ModalBackend(args.default_model, system=STUDENT_SYSTEM, summon=True)
+        # the student was trained on detailed requests: every request to it is rewritten first (shown only on
+        # /build improve), unless --no-improve
+        backend = ModalBackend(args.default_model, system=STUDENT_SYSTEM, summon=True, improve=args.improve_all)
     builder = Builder(backend, args.n, args.tries, args.temp, args.min_p, args.max_tokens, args.gpu_max_idle * 60,
                       models={"base": (lambda: backend) if args.backend == "mlx" else ModalBackend,
                               "sft": lambda: ModalBackend(args.sft_model, think=True, system=False),
