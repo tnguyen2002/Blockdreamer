@@ -2,7 +2,7 @@
 
 Team: @YashSax (Lead), @tnguyen2002 (Lead), @jc-accordance, @yachachli
 
-Website: [Blockdreamer](https://blockdreamer.lovable.app)
+Website: [Blockdreamer](https://blockdreamer.lovable.app) · Launch post: [on X](https://x.com/t0m_win/status/2132374954012561663)
 
 [![/build an erupting volcano: the build goes up in Minecraft. Click for the full demo video.](assets/blockdreamer-volcano.gif)](https://github.com/tnguyen2002/Blockdreamer/blob/main/assets/blockdreamer-demo.mp4)
 
