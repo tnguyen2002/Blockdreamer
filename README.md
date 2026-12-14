@@ -4,9 +4,7 @@ Team: @YashSax (Lead), @tnguyen2002 (Lead), @jc-accordance, @yachachli
 
 Website: [Blockdreamer](https://blockdreamer.lovable.app)
 
-Demo video (1:24), click to watch on the website, or [download it](assets/blockdreamer-demo.mp4):
-
-[![Blockdreamer demo: /build an erupting volcano in Minecraft](assets/demo-poster.jpg)](https://blockdreamer.lovable.app/#demo)
+[![/build an erupting volcano: the build goes up in Minecraft. Click for the full demo video.](assets/blockdreamer-volcano.gif)](https://github.com/tnguyen2002/Blockdreamer/blob/main/assets/blockdreamer-demo.mp4)
 
 ## What we did and why
 
