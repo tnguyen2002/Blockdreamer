@@ -11,12 +11,12 @@
   },
   {
     "id": "kraken-ship",
-    "prompt": "a red kraken trying to sink a pirate in the middle of the sea",
-    "blocks": 42645,
+    "prompt": "A red kraken sinking a pirate ship in the middle of the sea",
+    "blocks": 53484,
     "size": [
-      110,
-      41,
-      109
+      108,
+      31,
+      108
     ]
   },
   {
