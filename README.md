@@ -146,7 +146,7 @@ bash textcraft/training/recipes/xl2_r2_pos.sh
 
 | Step                                         | Code                                                                                                      |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Stage 1 SFT (Halo)                           | `training/modal_sft.py` on [tnguyen2002/textcraft](https://huggingface.co/datasets/tnguyen2002/textcraft) |
+| Stage 1 SFT (Halo)                           | `training/modal_sft.py` on [tnguyen2002/Blockdreamer](https://huggingface.co/datasets/tnguyen2002/Blockdreamer) |
 | Requests for stages 2 and 3 and for the eval | `training/xl_prompts.py`                                                                                  |
 | Sampling 4 programs per request (vLLM)       | `training/modal_sample.py`                                                                                |
 | Running, picturing and judging the groups    | `training/grpo_round.py`, `judge/`                                                                        |
@@ -158,7 +158,7 @@ bash textcraft/training/recipes/xl2_r2_pos.sh
 **Models and data.**
 
 - Model: [https://huggingface.co/YashSax/blockdreamer-ministral-8b](https://huggingface.co/YashSax/blockdreamer-ministral-8b)
-- Stage 1 data: [https://huggingface.co/datasets/tnguyen2002/textcraft](https://huggingface.co/datasets/tnguyen2002/textcraft)
+- Stage 1 data: [https://huggingface.co/datasets/tnguyen2002/Blockdreamer](https://huggingface.co/datasets/tnguyen2002/Blockdreamer)
 - Stage 2 and 3 data, eval requests and every eval output: [https://huggingface.co/datasets/YashSax/blockdreamer-grpo-data](https://huggingface.co/datasets/YashSax/blockdreamer-grpo-data)
 
 The model and the datasets were made for the WhiteCircle Halo competition, and the model was trained with [Halo](https://github.com/whitecircle/halo).
