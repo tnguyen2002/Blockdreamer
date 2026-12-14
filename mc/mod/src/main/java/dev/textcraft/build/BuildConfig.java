@@ -10,8 +10,9 @@ import java.nio.file.Path;
 
 /** config/textcraft-build.json, written with defaults on first start. */
 public class BuildConfig {
-    /** The local build server (mc/server.py in the textcraft repo). */
-    public String serverUrl = "http://127.0.0.1:8765";
+    /** The build server: by default the public one behind the website (web/modal_api.py in the textcraft repo),
+     *  which needs no keys; "http://127.0.0.1:8765" for your own (mc/server.py). */
+    public String serverUrl = "https://accordance--textcraft-web-api.us-east.modal.run";
     /** Place blocks while the model is still writing the program (false: wait, then place the whole build,
      *  centred on its real footprint). */
     public boolean stream = true;
