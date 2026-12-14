@@ -4,6 +4,10 @@ Team: @YashSax (Lead), @tnguyen2002 (Lead), @jc-accordance, @yachachli
 
 Website: [Blockdreamer](https://blockdreamer.lovable.app)
 
+Demo video (1:24), click to watch on the website, or [download it](assets/blockdreamer-demo.mp4):
+
+[![Blockdreamer demo: /build an erupting volcano in Minecraft](assets/demo-poster.jpg)](https://blockdreamer.lovable.app/#demo)
+
 ## What we did and why
 
 Like most people in their early 20s, we've been playing Minecraft for almost our entire lives. However, despite knowing by heart the probabilities of chicken yield per egg throw (there's actually a 1 in 256 chance you get 4 chickens hatched from a single egg!) and knowing the nuances of redstone quasi-connectivity, designing large-scale builds is something we all struggle with. To finally live out our childhood dreams, we spent the past week post-training Ministral 3-8B to generate minecraft megabuilds! All you need is one prompt to generate a massive 128x128x128 build of anything your heart desires.
